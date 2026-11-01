@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import clsx from 'clsx';
 import type { Workspace, WorkspaceState, SidebarPanel, FileTreeNode, GitFileStatus } from '../types';
 import type { GitState } from '../hooks/useGitState';
@@ -7,6 +7,30 @@ import { SourceControl } from './SourceControl';
 import { EditorPane } from './EditorPane';
 import { DiffViewer } from './DiffViewer';
 import type { ThemeMode } from '../utils/themeUtils';
+import { STORAGE_KEY_SIDEBAR_WIDTH } from '../constants';
+
+const SIDEBAR_DEFAULT_WIDTH = 220;
+const SIDEBAR_MIN_WIDTH = 160;
+const SIDEBAR_MAX_WIDTH = 520;
+const SIDEBAR_ACTIVITY_BAR_WIDTH = 48;
+const SIDEBAR_RESIZER_WIDTH = 5;
+const EDITOR_MIN_WIDTH = 320;
+
+function clampSidebarWidth(width: number): number {
+  const viewportMax = window.innerWidth - SIDEBAR_ACTIVITY_BAR_WIDTH - SIDEBAR_RESIZER_WIDTH - EDITOR_MIN_WIDTH;
+  const maxWidth = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, viewportMax));
+  return Math.min(Math.max(width, SIDEBAR_MIN_WIDTH), maxWidth);
+}
+
+function getInitialSidebarWidth(): number {
+  try {
+    const stored = Number(window.localStorage.getItem(STORAGE_KEY_SIDEBAR_WIDTH));
+    if (Number.isFinite(stored) && stored > 0) return clampSidebarWidth(stored);
+  } catch {
+    // ignore storage errors
+  }
+  return clampSidebarWidth(SIDEBAR_DEFAULT_WIDTH);
+}
 
 interface WorkspaceEditorProps {
   activeWorkspace: Workspace | null;
@@ -85,11 +109,45 @@ export function WorkspaceEditor({
 }: WorkspaceEditorProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [sidebarPanel, setSidebarPanel] = useState<SidebarPanel>('files');
+  const [sidebarWidth, setSidebarWidth] = useState(getInitialSidebarWidth);
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  const sidebarWidthRef = useRef(sidebarWidth);
+  const resizeStartRef = useRef<{ x: number; width: number } | null>(null);
 
   const handleOpenFileMobile = useCallback((node: FileTreeNode) => {
     onOpenFile(node);
     setIsSidebarOpen(false);
   }, [onOpenFile]);
+
+  const handleSidebarResizeStart = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const sidebar = sidebarRef.current;
+    if (!sidebar) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    resizeStartRef.current = { x: event.clientX, width: sidebar.getBoundingClientRect().width };
+    document.body.style.userSelect = 'none';
+  }, []);
+
+  const handleSidebarResizeMove = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    const start = resizeStartRef.current;
+    if (!start) return;
+    const width = clampSidebarWidth(start.width + event.clientX - start.x);
+    sidebarWidthRef.current = width;
+    setSidebarWidth(width);
+  }, []);
+
+  const handleSidebarResizeEnd = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    resizeStartRef.current = null;
+    document.body.style.userSelect = '';
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY_SIDEBAR_WIDTH, String(sidebarWidthRef.current));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const gitChangeCount = gitState.status?.files.length ?? 0;
 
@@ -117,7 +175,10 @@ export function WorkspaceEditor({
           {activeWorkspace ? activeWorkspace.path : null}
         </div>
       </div>
-      <div className="workspace-editor-grid">
+      <div
+        className="workspace-editor-grid"
+        style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
+      >
         <div className="activity-bar">
           <button
             type="button"
@@ -147,7 +208,7 @@ export function WorkspaceEditor({
             )}
           </button>
         </div>
-        <div className="sidebar-panel">
+        <div className="sidebar-panel" ref={sidebarRef}>
           <div className="sidebar-content">
             {sidebarPanel === 'files' ? (
               <FileTree
@@ -199,6 +260,16 @@ export function WorkspaceEditor({
             )}
           </div>
         </div>
+        <div
+          className="sidebar-resizer"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="调整侧边栏宽度"
+          onPointerDown={handleSidebarResizeStart}
+          onPointerMove={handleSidebarResizeMove}
+          onPointerUp={handleSidebarResizeEnd}
+          onPointerCancel={handleSidebarResizeEnd}
+        />
         <EditorPane
           files={activeWorkspaceState.files}
           activeFileId={activeWorkspaceState.activeFileId}

@@ -56,3 +56,4 @@ export const TERMINAL_FOREGROUND_COLOR = '#ffffff';
 
 // Local storage keys
 export const STORAGE_KEY_THEME = 'deck-theme';
+export const STORAGE_KEY_SIDEBAR_WIDTH = 'deck-sidebar-width';
