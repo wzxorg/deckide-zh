@@ -8,6 +8,18 @@ import { resolveSafePath, normalizeWorkspacePath } from '../utils/path.js';
 import { requireWorkspace } from './workspaces.js';
 import { sortFileEntries } from '../shared/utils-node.js';
 
+const ASSET_CONTENT_TYPES: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.bmp': 'image/bmp',
+  '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml'
+};
+
 function mapFileEntry(entry: { name: string; isDirectory(): boolean }, normalizedBase: string) {
   const entryPath = normalizedBase ? `${normalizedBase}/${entry.name}` : entry.name;
   return {
@@ -59,6 +71,53 @@ export function createFileRouter(workspaces: Map<string, Workspace>) {
       const mapped = entries.map((entry) => mapFileEntry(entry, normalizedBase));
       const sorted = sortFileEntries(mapped);
       return c.json(sorted);
+    } catch (error) {
+      return handleError(c, error);
+    }
+  });
+
+  router.get('/asset', async (c) => {
+    try {
+      const workspaceId = c.req.query('workspaceId');
+      if (!workspaceId) {
+        throw createHttpError('workspaceId is required', 400);
+      }
+      const requestedPath = c.req.query('path');
+      if (!requestedPath) {
+        throw createHttpError('path is required', 400);
+      }
+      const workspace = requireWorkspace(workspaces, workspaceId);
+      const target = await resolveSafePath(workspace.path, requestedPath);
+      let stats;
+      try {
+        stats = await fs.stat(target);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+          throw createHttpError('Asset not found', 404);
+        }
+        throw error;
+      }
+      if (!stats.isFile()) {
+        throw createHttpError('Path is not a file', 400);
+      }
+      if (stats.size > MAX_FILE_SIZE) {
+        throw createHttpError(`File too large (${Math.round(stats.size / 1024 / 1024)}MB). Maximum size is ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB.`, 413);
+      }
+      const contentType = ASSET_CONTENT_TYPES[path.extname(target).toLowerCase()];
+      if (!contentType) {
+        throw createHttpError('Unsupported asset type', 415);
+      }
+      const data = await fs.readFile(target);
+      const headers: Record<string, string> = {
+        'Content-Type': contentType,
+        'Content-Length': String(data.byteLength),
+        'Cache-Control': 'private, max-age=60',
+        'X-Content-Type-Options': 'nosniff'
+      };
+      if (contentType === 'image/svg+xml') {
+        headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+      }
+      return c.body(data, 200, headers);
     } catch (error) {
       return handleError(c, error);
     }

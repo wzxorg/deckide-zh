@@ -1,8 +1,14 @@
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useCallback, useState } from 'react';
 import clsx from 'clsx';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import type { EditorFile } from '../types';
 import { EDITOR_FONT_FAMILY, EDITOR_FONT_SIZE } from '../constants';
+
+const MarkdownPreview = lazy(() =>
+  import('./MarkdownPreview').then((module) => ({ default: module.MarkdownPreview }))
+);
+
+type EditorViewMode = 'edit' | 'preview' | 'split';
 
 interface EditorPaneProps {
   files: EditorFile[];
@@ -13,6 +19,7 @@ interface EditorPaneProps {
   onSaveFile?: (fileId: string) => void;
   savingFileId: string | null;
   theme: 'light' | 'dark';
+  workspaceId: string | null;
 }
 
 const LABEL_EMPTY = '请选择文件';
@@ -78,11 +85,29 @@ export function EditorPane({
   onChangeFile,
   onSaveFile,
   savingFileId,
-  theme
+  theme,
+  workspaceId
 }: EditorPaneProps) {
   const activeFile = files.find((file) => file.id === activeFileId);
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const [cursorPosition, setCursorPosition] = useState({ line: 1, column: 1 });
+  const [previewState, setPreviewState] = useState<{ fileId: string | null; mode: EditorViewMode }>({
+    fileId: null,
+    mode: 'edit'
+  });
+  const [splitPercent, setSplitPercent] = useState(50);
+  const [isNarrow, setIsNarrow] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
+  );
+  const splitContainerRef = useRef<HTMLDivElement>(null);
+
+  const isMarkdown = activeFile?.language === 'markdown';
+  const requestedMode = previewState.fileId === activeFileId ? previewState.mode : 'edit';
+  const viewMode: EditorViewMode = isMarkdown
+    ? isNarrow && requestedMode === 'split'
+      ? 'preview'
+      : requestedMode
+    : 'edit';
 
   const handleEditorMount: OnMount = useCallback((editor) => {
     editorRef.current = editor;
@@ -107,6 +132,69 @@ export function EditorPane({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeFileId, onSaveFile]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 720px)');
+    const syncNarrow = () => setIsNarrow(mediaQuery.matches);
+    syncNarrow();
+    mediaQuery.addEventListener('change', syncNarrow);
+    return () => mediaQuery.removeEventListener('change', syncNarrow);
+  }, []);
+
+  useEffect(() => {
+    if (!isMarkdown) return;
+    const handleTogglePreview = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.key.toLowerCase() !== 'v') {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      setPreviewState((prev) => {
+        const currentMode = prev.fileId === activeFileId ? prev.mode : 'edit';
+        return { fileId: activeFileId, mode: currentMode === 'preview' ? 'edit' : 'preview' };
+      });
+    };
+    window.addEventListener('keydown', handleTogglePreview, true);
+    return () => window.removeEventListener('keydown', handleTogglePreview, true);
+  }, [activeFileId, isMarkdown]);
+
+  useEffect(() => {
+    if (viewMode !== 'preview') {
+      editorRef.current?.layout();
+    }
+  }, [viewMode]);
+
+  const togglePreview = useCallback(() => {
+    setPreviewState((prev) => {
+      const currentMode = prev.fileId === activeFileId ? prev.mode : 'edit';
+      return { fileId: activeFileId, mode: currentMode === 'preview' ? 'edit' : 'preview' };
+    });
+  }, [activeFileId]);
+
+  const toggleSplit = useCallback(() => {
+    setPreviewState((prev) => {
+      const currentMode = prev.fileId === activeFileId ? prev.mode : 'edit';
+      return { fileId: activeFileId, mode: currentMode === 'split' ? 'edit' : 'split' };
+    });
+  }, [activeFileId]);
+
+  const handleSplitPointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const container = splitContainerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      const percent = ((moveEvent.clientX - rect.left) / rect.width) * 100;
+      setSplitPercent(Math.min(75, Math.max(25, percent)));
+    };
+    const handlePointerUp = () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      editorRef.current?.layout();
+    };
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+  }, []);
 
   const handleCloseTab = (e: React.MouseEvent, fileId: string) => {
     e.stopPropagation();
@@ -188,6 +276,36 @@ export function EditorPane({
             );
           })}
         </div>
+        {isMarkdown && activeFile && (
+          <div className="editor-preview-actions">
+            <button
+              type="button"
+              className={clsx('editor-preview-btn', viewMode === 'preview' && 'active')}
+              onClick={togglePreview}
+              title="预览"
+              aria-label="预览"
+              aria-pressed={viewMode === 'preview'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                <circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className={clsx('editor-preview-btn', 'editor-preview-split-btn', viewMode === 'split' && 'active')}
+              onClick={toggleSplit}
+              title="分屏预览"
+              aria-label="分屏预览"
+              aria-pressed={viewMode === 'split'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M12 4v16" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Breadcrumb */}
@@ -200,34 +318,66 @@ export function EditorPane({
       {/* Editor Area */}
       <div className="editor-content">
         {activeFile ? (
-          <Editor
-            height="100%"
-            theme={theme === 'dark' ? MONACO_THEME_DARK : MONACO_THEME_LIGHT}
-            language={activeFile.language}
-            value={activeFile.contents}
-            onChange={(value) => onChangeFile(activeFile.id, value ?? '')}
-            onMount={handleEditorMount}
-            options={{
-              fontFamily: EDITOR_FONT_FAMILY,
-              fontSize: EDITOR_FONT_SIZE,
-              fontLigatures: true,
-              minimap: { enabled: true, scale: 1, showSlider: 'mouseover' },
-              smoothScrolling: true,
-              cursorBlinking: 'smooth',
-              cursorSmoothCaretAnimation: 'on',
-              renderLineHighlight: 'all',
-              scrollBeyondLastLine: false,
-              automaticLayout: true,
-              padding: { top: 8, bottom: 8 },
-              lineNumbers: 'on',
-              renderWhitespace: 'selection',
-              bracketPairColorization: { enabled: true },
-              guides: {
-                bracketPairs: true,
-                indentation: true
-              }
-            }}
-          />
+          <div
+            ref={splitContainerRef}
+            className={clsx('editor-preview-layout', `mode-${viewMode}`)}
+          >
+            <div
+              className="editor-main"
+              style={viewMode === 'split' ? { flexBasis: `${splitPercent}%` } : undefined}
+            >
+              <Editor
+                height="100%"
+                theme={theme === 'dark' ? MONACO_THEME_DARK : MONACO_THEME_LIGHT}
+                language={activeFile.language}
+                value={activeFile.contents}
+                onChange={(value) => onChangeFile(activeFile.id, value ?? '')}
+                onMount={handleEditorMount}
+                options={{
+                  fontFamily: EDITOR_FONT_FAMILY,
+                  fontSize: EDITOR_FONT_SIZE,
+                  fontLigatures: true,
+                  minimap: { enabled: true, scale: 1, showSlider: 'mouseover' },
+                  smoothScrolling: true,
+                  cursorBlinking: 'smooth',
+                  cursorSmoothCaretAnimation: 'on',
+                  renderLineHighlight: 'all',
+                  scrollBeyondLastLine: false,
+                  automaticLayout: true,
+                  padding: { top: 8, bottom: 8 },
+                  lineNumbers: 'on',
+                  renderWhitespace: 'selection',
+                  bracketPairColorization: { enabled: true },
+                  guides: {
+                    bracketPairs: true,
+                    indentation: true
+                  }
+                }}
+              />
+            </div>
+            {viewMode !== 'edit' && (
+              <>
+                {viewMode === 'split' && (
+                  <div
+                    className="editor-split-divider"
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="调整预览宽度"
+                    onPointerDown={handleSplitPointerDown}
+                  />
+                )}
+                <div className="markdown-preview-pane">
+                  <Suspense fallback={<div className="markdown-preview-loading">加载预览...</div>}>
+                    <MarkdownPreview
+                      content={activeFile.contents}
+                      workspaceId={workspaceId}
+                      filePath={activeFile.path}
+                    />
+                  </Suspense>
+                </div>
+              </>
+            )}
+          </div>
         ) : (
           <div className="editor-no-file">
             <span>{LABEL_EMPTY}</span>

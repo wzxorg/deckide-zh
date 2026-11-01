@@ -208,6 +208,7 @@ export function WorkspaceEditor({
           onSaveFile={onSaveFile}
           savingFileId={savingFileId}
           theme={theme}
+          workspaceId={editorWorkspaceId}
         />
       </div>
       <div
