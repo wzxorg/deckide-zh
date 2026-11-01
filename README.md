@@ -1,253 +1,253 @@
 # Deck IDE
 
-複数のターミナルを並列で管理できる軽量な Web IDE。AIエージェント（Claude Code、Codex CLI 等）を永続的に動かすことに最適化されています。
+可并行管理多个终端的轻量级 Web IDE。针对持久运行 AI 代理（Claude Code、Codex CLI 等）进行了优化。
 
-## 特徴
+## 特性
 
-- **マルチターミナル** — 複数のターミナルを同時に起動・管理。グリッドレイアウトで自動配置
-- **デッキシステム** — ワークスペースごとにターミナルをグループ化。最大3デッキまで分割表示
-- **Monaco Editor** — VS Code と同じエディタエンジンによるコード編集
-- **Git 統合** — ステージング、コミット、プッシュ、プル、ブランチ管理、Diff ビューア
-- **マルチリポジトリ対応** — ワークスペース内の複数 Git リポジトリを自動検出
-- **ファイルエクスプローラー** — ファイル・フォルダの作成、削除、コンテキストメニュー
-- **ターミナルバッファ永続化** — WebSocket 切断・再接続時にターミナル出力を完全復元
-- **Basic 認証** — CLI またはブラウザ設定画面から認証の有効化が可能
-- **CLI ツール** — `deckide` コマンドでバックグラウンド起動・停止・設定管理
-- **モバイル対応** — タッチ操作、スワイプでのデッキ切替、レスポンシブレイアウト
+- **多终端** — 同时启动和管理多个终端。网格布局自动排列
+- **终端组系统** — 按工作区将终端分组。最多可分割显示 3 个终端组
+- **Monaco Editor** — 使用与 VS Code 相同的编辑器引擎进行代码编辑
+- **Git 集成** — 暂存、提交、推送、拉取、分支管理、Diff 查看器
+- **多仓库支持** — 自动检测工作区内的多个 Git 仓库
+- **文件资源管理器** — 创建、删除文件/文件夹，支持右键菜单
+- **终端缓冲区持久化** — WebSocket 断开/重连时完整恢复终端输出
+- **Basic 认证** — 可通过 CLI 或浏览器设置页面启用认证
+- **CLI 工具** — 通过 `deckide` 命令后台启动、停止和管理配置
+- **移动端支持** — 触摸操作、滑动切换终端组、响应式布局
 
-## クイックスタート
+## 快速开始
 
-### npm からインストール（推奨）
+### 从 npm 安装（推荐）
 
 ```bash
 npm install -g deckide
 deckide
 ```
 
-ブラウザが自動で `http://localhost:8787` を開きます。
+浏览器会自动打开 `http://localhost:8787`。
 
-### ソースから実行
+### 从源码运行
 
 ```bash
 git clone https://github.com/tako0614/ide.git
 cd ide
 npm install
 
-# 開発モード（ホットリロード付き）
-npm run dev:server   # ターミナル1: サーバー (port 8787)
-npm run dev:web      # ターミナル2: Web (port 5173)
+# 开发模式（带热重载）
+npm run dev:server   # 终端 1：服务器（端口 8787）
+npm run dev:web      # 终端 2：Web（端口 5173）
 
-# または本番ビルド
+# 或生产构建
 npm run build
 npm run serve
 ```
 
-## CLI リファレンス
+## CLI 参考
 
 ```
-deckide [start]                サーバー起動（バックグラウンド）
-deckide start --fg             サーバー起動（フォアグラウンド）
-deckide stop                   サーバー停止
-deckide restart                サーバー再起動
-deckide status                 サーバー状態表示
-deckide logs [-f]              サーバーログ表示
+deckide [start]                启动服务器（后台）
+deckide start --fg             启动服务器（前台）
+deckide stop                   停止服务器
+deckide restart                重启服务器
+deckide status                 显示服务器状态
+deckide logs [-f]              显示服务器日志
 
-deckide port                   現在のポート表示
-deckide port <number>          ポート変更（自動再起動）
+deckide port                   显示当前端口
+deckide port <number>          修改端口（自动重启）
 
-deckide auth on [user] [pass]  Basic 認証を有効化
-deckide auth off               Basic 認証を無効化
-deckide auth status            認証状態表示
+deckide auth on [user] [pass]  启用 Basic 认证
+deckide auth off               禁用 Basic 认证
+deckide auth status            显示认证状态
 
-deckide config                 全設定表示
-deckide config set <key> <val> 設定値変更
-deckide config get <key>       設定値取得
-deckide config reset           設定リセット
+deckide config                 显示所有配置
+deckide config set <key> <val> 修改配置值
+deckide config get <key>       获取配置值
+deckide config reset           重置配置
 ```
 
-### 起動オプション
+### 启动选项
 
-| オプション | 説明 |
-|-----------|------|
-| `-p, --port <port>` | ポート番号（デフォルト: 8787） |
-| `--host <host>` | バインドアドレス（デフォルト: 0.0.0.0） |
-| `--no-open` | ブラウザを自動で開かない |
-| `--fg` | フォアグラウンドで起動 |
+| 选项 | 说明 |
+|------|------|
+| `-p, --port <port>` | 端口号（默认：8787） |
+| `--host <host>` | 绑定地址（默认：0.0.0.0） |
+| `--no-open` | 不自动打开浏览器 |
+| `--fg` | 在前台启动 |
 
-## 使い方
+## 使用方法
 
-### ワークスペース
+### 工作区
 
-1. サイドバーのフォルダアイコンをクリック
-2. 「ワークスペース追加」でディレクトリパスを指定
-3. ワークスペースを選択するとエディタ・ファイルツリー・Git 操作が利用可能
+1. 点击侧边栏的文件夹图标
+2. 在「添加工作区」中指定目录路径
+3. 选择工作区后，即可使用编辑器、文件树和 Git 操作
 
-### デッキとターミナル
+### 终端组与终端
 
-1. ターミナルビューで「+」からデッキを作成
-2. デッキ内で「+」「C」「X」ボタンからターミナルを追加
-   - **+** — 通常のシェル
-   - **C** — `claude` コマンド（Claude Code）
-   - **X** — `codex` コマンド（Codex CLI）
-3. 複数デッキをタブで切り替え。ドラッグ&ドロップで並び替え・分割表示
+1. 在终端视图中点击「+」创建终端组
+2. 在终端组内通过「+」「C」「X」按钮添加终端
+   - **+** — 普通 Shell
+   - **C** — `claude` 命令（Claude Code）
+   - **X** — `codex` 命令（Codex CLI）
+3. 通过标签页切换多个终端组。支持拖放排序和分割显示
 
 ### Git 操作
 
-1. ワークスペースエディタ内のソース管理パネルを開く
-2. 変更ファイルを確認し「+」でステージング
-3. コミットメッセージを入力してコミット
-4. プッシュ / プル / フェッチで同期
+1. 打开工作区编辑器中的源代码管理面板
+2. 查看变更文件，点击「+」暂存
+3. 输入提交消息并提交
+4. 通过推送 / 拉取 / 获取进行同步
 
-## プロジェクト構成
+## 项目结构
 
 ```
 ide/
 ├── bin/
-│   └── deckide.js       # CLI エントリーポイント
-├── src/                  # バックエンド (Node.js)
-│   ├── index.ts          # サーバー起動
-│   ├── server.ts         # Hono アプリ構築・ミドルウェア
-│   ├── config.ts         # 環境変数・設定
-│   ├── websocket.ts      # WebSocket サーバー・ターミナル接続
-│   ├── types.ts          # 型定義
-│   ├── routes/           # API ルート
+│   └── deckide.js       # CLI 入口
+├── src/                  # 后端 (Node.js)
+│   ├── index.ts          # 服务器启动
+│   ├── server.ts         # Hono 应用构建、中间件
+│   ├── config.ts         # 环境变量、配置
+│   ├── websocket.ts      # WebSocket 服务器、终端连接
+│   ├── types.ts          # 类型定义
+│   ├── routes/           # API 路由
 │   │   ├── workspaces.ts
 │   │   ├── decks.ts
 │   │   ├── files.ts
 │   │   ├── terminals.ts
 │   │   ├── git.ts
 │   │   └── settings.ts
-│   ├── middleware/        # 認証・CORS・セキュリティ
-│   ├── utils/            # DB・パス・UTF-8・シェル
-│   └── shared/           # フロント/バック共有型・ユーティリティ
-├── web/                  # フロントエンド (React)
+│   ├── middleware/        # 认证、CORS、安全
+│   ├── utils/            # DB、路径、UTF-8、Shell
+│   └── shared/           # 前后端共享类型、工具
+├── web/                  # 前端 (React)
 │   └── src/
 │       ├── App.tsx
-│       ├── components/   # UI コンポーネント
-│       ├── hooks/        # カスタムフック
-│       ├── utils/        # ユーティリティ
-│       └── styles.css    # Tailwind CSS + カスタムスタイル
-├── data/                 # SQLite データベース
-└── docs/                 # ドキュメント
+│       ├── components/   # UI 组件
+│       ├── hooks/        # 自定义 Hooks
+│       ├── utils/        # 工具函数
+│       └── styles.css    # Tailwind CSS + 自定义样式
+├── data/                 # SQLite 数据库
+└── docs/                 # 文档
 ```
 
-## 技術スタック
+## 技术栈
 
-| レイヤー | 技術 |
-|---------|------|
-| フロントエンド | React 18, Vite, Tailwind CSS 4, Monaco Editor, xterm.js 5 |
-| バックエンド | Hono, node-pty, simple-git, WebSocket (ws), Zod |
-| データベース | Node.js 組み込み SQLite (`node:sqlite`) |
-| 言語 | TypeScript |
-| ランタイム | Node.js >= 22.5.0 |
+| 层级 | 技术 |
+|------|------|
+| 前端 | React 18, Vite, Tailwind CSS 4, Monaco Editor, xterm.js 5 |
+| 后端 | Hono, node-pty, simple-git, WebSocket (ws), Zod |
+| 数据库 | Node.js 内置 SQLite (`node:sqlite`) |
+| 语言 | TypeScript |
+| 运行时 | Node.js >= 22.5.0 |
 
-## 環境変数
+## 环境变量
 
-| 変数名 | 説明 | デフォルト |
-|--------|------|-----------|
-| `PORT` | サーバーポート | 8787 |
-| `HOST` | バインドアドレス | 0.0.0.0 |
-| `DEFAULT_ROOT` | デフォルトルートパス | ホームディレクトリ |
-| `BASIC_AUTH_USER` | Basic 認証ユーザー名 | — |
-| `BASIC_AUTH_PASSWORD` | Basic 認証パスワード（本番は12文字以上） | — |
-| `CORS_ORIGIN` | CORS 許可オリジン（本番は必須） | — |
-| `NODE_ENV` | 実行環境 | development |
-| `MAX_FILE_SIZE` | 最大ファイルサイズ (bytes) | 10485760 (10MB) |
-| `TERMINAL_BUFFER_LIMIT` | ターミナルバッファ上限 (bytes) | 500000 |
-| `TRUST_PROXY` | プロキシヘッダーを信頼 | false |
-| `DECKIDE_DATA_DIR` | データディレクトリ | ~/.deckide |
+| 变量名 | 说明 | 默认值 |
+|--------|------|--------|
+| `PORT` | 服务器端口 | 8787 |
+| `HOST` | 绑定地址 | 0.0.0.0 |
+| `DEFAULT_ROOT` | 默认根路径 | 用户主目录 |
+| `BASIC_AUTH_USER` | Basic 认证用户名 | — |
+| `BASIC_AUTH_PASSWORD` | Basic 认证密码（生产环境建议 12 个字符以上） | — |
+| `CORS_ORIGIN` | CORS 允许的源（生产环境必填） | — |
+| `NODE_ENV` | 运行环境 | development |
+| `MAX_FILE_SIZE` | 最大文件大小 (bytes) | 10485760 (10MB) |
+| `TERMINAL_BUFFER_LIMIT` | 终端缓冲区上限 (bytes) | 500000 |
+| `TRUST_PROXY` | 信任代理头 | false |
+| `DECKIDE_DATA_DIR` | 数据目录 | ~/.deckide |
 
 ## API
 
-### ワークスペース
+### 工作区
 
-| メソッド | パス | 説明 |
-|---------|------|------|
-| GET | `/api/workspaces` | 一覧 |
-| POST | `/api/workspaces` | 作成 |
-| DELETE | `/api/workspaces/:id` | 削除 |
-| GET | `/api/config` | デフォルト設定取得 |
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/workspaces` | 列表 |
+| POST | `/api/workspaces` | 创建 |
+| DELETE | `/api/workspaces/:id` | 删除 |
+| GET | `/api/config` | 获取默认配置 |
 
-### デッキ
+### 终端组
 
-| メソッド | パス | 説明 |
-|---------|------|------|
-| GET | `/api/decks` | 一覧 |
-| POST | `/api/decks` | 作成 |
-| PUT | `/api/decks/order` | 並び替え |
-| DELETE | `/api/decks/:id` | 削除 |
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/decks` | 列表 |
+| POST | `/api/decks` | 创建 |
+| PUT | `/api/decks/order` | 排序 |
+| DELETE | `/api/decks/:id` | 删除 |
 
-### ファイル
+### 文件
 
-| メソッド | パス | 説明 |
-|---------|------|------|
-| GET | `/api/files` | ディレクトリ一覧 |
-| GET | `/api/preview` | ディレクトリプレビュー |
-| GET | `/api/file` | ファイル読み込み |
-| PUT | `/api/file` | ファイル保存 |
-| POST | `/api/file` | ファイル作成 |
-| DELETE | `/api/file` | ファイル削除 |
-| POST | `/api/dir` | ディレクトリ作成 |
-| DELETE | `/api/dir` | ディレクトリ削除 |
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/files` | 目录列表 |
+| GET | `/api/preview` | 目录预览 |
+| GET | `/api/file` | 读取文件 |
+| PUT | `/api/file` | 保存文件 |
+| POST | `/api/file` | 创建文件 |
+| DELETE | `/api/file` | 删除文件 |
+| POST | `/api/dir` | 创建目录 |
+| DELETE | `/api/dir` | 删除目录 |
 
-### ターミナル
+### 终端
 
-| メソッド | パス | 説明 |
-|---------|------|------|
-| GET | `/api/terminals` | 一覧 |
-| POST | `/api/terminals` | 作成 |
-| DELETE | `/api/terminals/:id` | 削除 |
-| WS | `/api/terminals/:id` | WebSocket 接続 |
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/terminals` | 列表 |
+| POST | `/api/terminals` | 创建 |
+| DELETE | `/api/terminals/:id` | 删除 |
+| WS | `/api/terminals/:id` | WebSocket 连接 |
 
 ### Git
 
-| メソッド | パス | 説明 |
-|---------|------|------|
-| GET | `/api/git/status` | ステータス |
-| GET | `/api/git/repos` | リポジトリ一覧 |
-| GET | `/api/git/multi-status` | 複数リポジトリの集約ステータス |
-| POST | `/api/git/stage` | ステージング |
-| POST | `/api/git/unstage` | アンステージ |
-| POST | `/api/git/commit` | コミット |
-| POST | `/api/git/discard` | 変更を破棄 |
-| GET | `/api/git/diff` | 差分取得 |
-| POST | `/api/git/push` | プッシュ |
-| POST | `/api/git/pull` | プル |
-| POST | `/api/git/fetch` | フェッチ |
-| GET | `/api/git/remotes` | リモート一覧 |
-| GET | `/api/git/branch-status` | ブランチ状態（ahead/behind） |
-| GET | `/api/git/branches` | ブランチ一覧 |
-| POST | `/api/git/checkout` | ブランチ切り替え |
-| POST | `/api/git/create-branch` | ブランチ作成 |
-| GET | `/api/git/log` | コミット履歴 |
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/git/status` | 状态 |
+| GET | `/api/git/repos` | 仓库列表 |
+| GET | `/api/git/multi-status` | 多仓库汇总状态 |
+| POST | `/api/git/stage` | 暂存 |
+| POST | `/api/git/unstage` | 取消暂存 |
+| POST | `/api/git/commit` | 提交 |
+| POST | `/api/git/discard` | 放弃更改 |
+| GET | `/api/git/diff` | 获取差异 |
+| POST | `/api/git/push` | 推送 |
+| POST | `/api/git/pull` | 拉取 |
+| POST | `/api/git/fetch` | 获取 |
+| GET | `/api/git/remotes` | 远程仓库列表 |
+| GET | `/api/git/branch-status` | 分支状态（ahead/behind） |
+| GET | `/api/git/branches` | 分支列表 |
+| POST | `/api/git/checkout` | 切换分支 |
+| POST | `/api/git/create-branch` | 创建分支 |
+| GET | `/api/git/log` | 提交历史 |
 
-### その他
+### 其他
 
-| メソッド | パス | 説明 |
-|---------|------|------|
-| GET | `/health` | ヘルスチェック |
-| GET | `/api/settings` | 設定取得 |
-| POST | `/api/settings` | 設定更新 |
-| GET | `/api/ws-token` | WebSocket 認証トークン |
-| POST | `/api/shutdown` | サーバー停止 |
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/health` | 健康检查 |
+| GET | `/api/settings` | 获取设置 |
+| POST | `/api/settings` | 更新设置 |
+| GET | `/api/ws-token` | WebSocket 认证令牌 |
+| POST | `/api/shutdown` | 停止服务器 |
 
-## WebSocket プロトコル
+## WebSocket 协议
 
-ターミナル接続は `/api/terminals/:id` WebSocket エンドポイントを使用します。
+终端连接使用 `/api/terminals/:id` WebSocket 端点。
 
-**クライアント → サーバー:**
-- `{ type: "claim" }` — リサイズ権限を取得
-- `{ type: "resize", cols, rows }` — PTY サイズ変更
-- バイナリフレーム — キーボード入力
+**客户端 → 服务器：**
+- `{ type: "claim" }` — 获取调整大小权限
+- `{ type: "resize", cols, rows }` — 调整 PTY 大小
+- 二进制帧 — 键盘输入
 
-**サーバー → クライアント:**
-- `{ type: "sync", offsetBase, reset }` — バッファ同期開始
-- `{ type: "ready" }` — 同期完了、入力受付可能
-- バイナリフレーム — ターミナル出力
+**服务器 → 客户端：**
+- `{ type: "sync", offsetBase, reset }` — 开始缓冲区同步
+- `{ type: "ready" }` — 同步完成，可接受输入
+- 二进制帧 — 终端输出
 
-再接続時はバッファオフセットを指定して差分のみ取得可能（`?bufferOffset=N&reconnect=1`）。
+重连时可指定缓冲区偏移量，仅获取差异部分（`?bufferOffset=N&reconnect=1`）。
 
-## ライセンス
+## 许可证
 
 MIT
 
