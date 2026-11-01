@@ -57,3 +57,7 @@ export const TERMINAL_FOREGROUND_COLOR = '#ffffff';
 // Local storage keys
 export const STORAGE_KEY_THEME = 'deck-theme';
 export const STORAGE_KEY_SIDEBAR_WIDTH = 'deck-sidebar-width';
+export const STORAGE_KEY_WEBVIEWS_PREFIX = 'deck-webviews:';
+
+// Claude UI embedded view
+export const CLAUDE_UI_PORT = 8880;

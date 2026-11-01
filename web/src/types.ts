@@ -48,3 +48,10 @@ export interface DeckListItem {
   path: string;
 }
 
+export interface WebViewInstance {
+  id: string;
+  name: string;
+}
+
+export type WebViewMode = 'exclusive' | 'split';
+
