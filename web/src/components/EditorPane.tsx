@@ -89,6 +89,8 @@ export function EditorPane({
   workspaceId
 }: EditorPaneProps) {
   const activeFile = files.find((file) => file.id === activeFileId);
+  const [pendingCloseFileId, setPendingCloseFileId] = useState<string | null>(null);
+  const pendingCloseFile = files.find((file) => file.id === pendingCloseFileId) ?? null;
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const [cursorPosition, setCursorPosition] = useState({ line: 1, column: 1 });
   const [previewState, setPreviewState] = useState<{ fileId: string | null; mode: EditorViewMode }>({
@@ -164,6 +166,18 @@ export function EditorPane({
     }
   }, [viewMode]);
 
+  useEffect(() => {
+    if (!pendingCloseFileId) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setPendingCloseFileId(null);
+      }
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [pendingCloseFileId]);
+
   const togglePreview = useCallback(() => {
     setPreviewState((prev) => {
       const currentMode = prev.fileId === activeFileId ? prev.mode : 'edit';
@@ -196,15 +210,34 @@ export function EditorPane({
     window.addEventListener('pointerup', handlePointerUp);
   }, []);
 
+  const requestCloseFile = useCallback((fileId: string) => {
+    const file = files.find((item) => item.id === fileId);
+    if (file?.dirty) {
+      setPendingCloseFileId(fileId);
+      return;
+    }
+    onCloseFile(fileId);
+  }, [files, onCloseFile]);
+
+  const handleConfirmClose = useCallback(() => {
+    if (!pendingCloseFileId) return;
+    onCloseFile(pendingCloseFileId);
+    setPendingCloseFileId(null);
+  }, [onCloseFile, pendingCloseFileId]);
+
+  const handleCancelClose = useCallback(() => {
+    setPendingCloseFileId(null);
+  }, []);
+
   const handleCloseTab = (e: React.MouseEvent, fileId: string) => {
     e.stopPropagation();
-    onCloseFile(fileId);
+    requestCloseFile(fileId);
   };
 
   const handleTabMiddleClick = (e: React.MouseEvent, fileId: string) => {
     if (e.button === 1) {
       e.preventDefault();
-      onCloseFile(fileId);
+      requestCloseFile(fileId);
     }
   };
 
@@ -405,6 +438,42 @@ export function EditorPane({
             <span className="editor-status-item">
               {getLanguageDisplay(activeFile.language)}
             </span>
+          </div>
+        </div>
+      )}
+
+      {pendingCloseFile && (
+        <div
+          className="fixed inset-0 bg-black/50 grid place-items-center z-[1100]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="unsaved-close-title"
+          onClick={handleCancelClose}
+        >
+          <div className="modal" onClick={(event) => event.stopPropagation()}>
+            <div className="text-[14px] font-semibold mb-3" id="unsaved-close-title">
+              未保存的更改
+            </div>
+            <p className="m-0 text-[13px] text-ink-muted">
+              文件「{pendingCloseFile.name}」尚未保存，确定要关闭吗？未保存的更改将丢失。
+            </p>
+            <div className="flex justify-end gap-2 mt-5">
+              <button
+                type="button"
+                className="bg-transparent text-ink border-0 px-2 py-1 text-xs rounded-[2px] cursor-pointer hover:bg-list-hover"
+                onClick={handleCancelClose}
+                autoFocus
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                className="bg-[#f14c4c] text-white border-0 px-3.5 py-1.5 text-[13px] font-medium rounded-[2px] cursor-pointer hover:opacity-90"
+                onClick={handleConfirmClose}
+              >
+                不保存并关闭
+              </button>
+            </div>
           </div>
         </div>
       )}
