@@ -7,20 +7,20 @@ export const API_BASE = import.meta.env.VITE_API_BASE || '';
 export const DEFAULT_ROOT_FALLBACK = import.meta.env.VITE_DEFAULT_ROOT || '';
 
 // UI messages
-export const MESSAGE_SAVED = '保存しました。';
-export const MESSAGE_WORKSPACE_FETCH_ERROR = 'ワークスペースを取得できませんでした';
-export const MESSAGE_DECK_FETCH_ERROR = 'デッキを取得できませんでした';
-export const MESSAGE_TERMINAL_FETCH_ERROR = 'ターミナルを取得できませんでした';
-export const MESSAGE_WORKSPACE_ADD_ERROR = 'ワークスペースを追加できませんでした';
-export const MESSAGE_DECK_CREATE_ERROR = 'デッキの作成に失敗しました';
-export const MESSAGE_TERMINAL_START_ERROR = 'ターミナルを起動できませんでした';
-export const MESSAGE_FILE_OPEN_ERROR = 'ファイルを開けませんでした';
-export const MESSAGE_SAVE_ERROR = '保存に失敗しました';
-export const MESSAGE_PATH_REQUIRED = 'パスを入力してください。';
-export const MESSAGE_DUPLICATE_WORKSPACE = '同じパスのワークスペースは追加できません。';
-export const MESSAGE_WORKSPACE_REQUIRED = 'デッキを作成する前にワークスペースを追加してください。';
-export const MESSAGE_SELECT_WORKSPACE = 'ワークスペースを選択してください。';
-export const MESSAGE_SELECT_DECK = 'デッキを選択してください。';
+export const MESSAGE_SAVED = '已保存。';
+export const MESSAGE_WORKSPACE_FETCH_ERROR = '无法获取工作区';
+export const MESSAGE_DECK_FETCH_ERROR = '无法获取终端组';
+export const MESSAGE_TERMINAL_FETCH_ERROR = '无法获取终端';
+export const MESSAGE_WORKSPACE_ADD_ERROR = '无法添加工作区';
+export const MESSAGE_DECK_CREATE_ERROR = '创建终端组失败';
+export const MESSAGE_TERMINAL_START_ERROR = '无法启动终端';
+export const MESSAGE_FILE_OPEN_ERROR = '无法打开文件';
+export const MESSAGE_SAVE_ERROR = '保存失败';
+export const MESSAGE_PATH_REQUIRED = '请输入路径。';
+export const MESSAGE_DUPLICATE_WORKSPACE = '无法添加相同路径的工作区。';
+export const MESSAGE_WORKSPACE_REQUIRED = '请先添加工作区，再创建终端组。';
+export const MESSAGE_SELECT_WORKSPACE = '请选择工作区。';
+export const MESSAGE_SELECT_DECK = '请选择终端组。';
 
 // Timing constants
 export const SAVED_MESSAGE_TIMEOUT = 2000;

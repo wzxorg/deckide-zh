@@ -8,7 +8,7 @@ interface WorkspaceListProps {
   onDelete: (workspaceId: string) => void;
 }
 
-const LABEL_EMPTY = '\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u304c\u3042\u308a\u307e\u305b\u3093\u3002';
+const LABEL_EMPTY = '暂无工作区。';
 
 export function WorkspaceList({
   workspaces,
@@ -40,10 +40,10 @@ export function WorkspaceList({
             <button
               type="button"
               className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded bg-transparent border-0 text-muted cursor-pointer hover:bg-[rgba(0,0,0,0.08)] hover:text-ink transition-colors dark:hover:bg-[rgba(255,255,255,0.08)]"
-              title="\u524a\u9664"
+              title="删除"
               onClick={(e) => {
                 e.stopPropagation();
-                if (confirm(`\u300c${workspace.name}\u300d\u3092\u524a\u9664\u3057\u307e\u3059\u304b\uff1f`)) {
+                if (confirm(`确定删除「${workspace.name}」吗？`)) {
                   onDelete(workspace.id);
                 }
               }}

@@ -33,14 +33,14 @@ export function FileTreeContextMenu({
             className="block w-full px-3 py-1.5 text-[13px] text-left bg-transparent border-0 text-ink cursor-pointer hover:bg-list-hover"
             onClick={() => onNewFile(contextMenu.node?.path || '', contextMenu.node ? 1 : 0)}
           >
-            新規ファイル
+            新建文件
           </button>
           <button
             type="button"
             className="block w-full px-3 py-1.5 text-[13px] text-left bg-transparent border-0 text-ink cursor-pointer hover:bg-list-hover"
             onClick={() => onNewFolder(contextMenu.node?.path || '', contextMenu.node ? 1 : 0)}
           >
-            新規フォルダ
+            新建文件夹
           </button>
         </>
       )}
@@ -52,7 +52,7 @@ export function FileTreeContextMenu({
             className="block w-full px-3 py-1.5 text-[13px] text-left bg-transparent border-0 text-[#f14c4c] cursor-pointer hover:bg-[rgba(241,76,76,0.1)]"
             onClick={() => onDelete(contextMenu.node!)}
           >
-            削除
+            删除
           </button>
         </>
       )}

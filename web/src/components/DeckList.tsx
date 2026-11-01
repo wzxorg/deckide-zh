@@ -14,12 +14,12 @@ interface DeckListProps {
   onDelete: (deckId: string) => void;
 }
 
-const LABEL_DECK = '\u30c7\u30c3\u30ad';
-const LABEL_MULTI = '\u8907\u6570\u4f5c\u6210\u53ef\u80fd';
-const LABEL_CREATE = '\u30c7\u30c3\u30ad\u4f5c\u6210';
-const LABEL_EMPTY = '\u30c7\u30c3\u30ad\u304c\u3042\u308a\u307e\u305b\u3093\u3002';
-const LABEL_DELETE = '\u524a\u9664';
-const LABEL_CONFIRM = '\u3053\u306e\u30c7\u30c3\u30ad\u3092\u524a\u9664\u3057\u307e\u3059\u304b\uff1f';
+const LABEL_DECK = '终端组';
+const LABEL_MULTI = '可创建多个';
+const LABEL_CREATE = '创建终端组';
+const LABEL_EMPTY = '暂无终端组。';
+const LABEL_DELETE = '删除';
+const LABEL_CONFIRM = '确定删除此终端组吗？';
 
 export function DeckList({
   decks,

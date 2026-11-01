@@ -278,7 +278,7 @@ export default function App() {
       }
 
       await response.json();
-      setStatusMessage('設定を保存しました。ブラウザをリロードしてください。');
+      setStatusMessage('设置已保存，请刷新浏览器。');
 
       setTimeout(() => {
         window.location.reload();
@@ -378,7 +378,7 @@ export default function App() {
     if (!deckContextMenu) return;
     const { deckId } = deckContextMenu;
     setDeckContextMenu(null);
-    if (!window.confirm('\u3053\u306e\u30c7\u30c3\u30ad\u3092\u5b8c\u5168\u306b\u524a\u9664\u3057\u307e\u3059\u304b\uff1f\n\u30bf\u30fc\u30df\u30ca\u30eb\u3082\u3059\u3079\u3066\u524a\u9664\u3055\u308c\u307e\u3059\u3002')) return;
+    if (!window.confirm('确定要彻底删除此终端组吗？\n其中的终端也将一并删除。')) return;
     handleDeleteDeck(deckId);
   }, [deckContextMenu, handleDeleteDeck]);
 
@@ -481,7 +481,7 @@ export default function App() {
           className="bg-accent text-white border-0 px-3.5 py-1.5 text-[13px] font-medium rounded-[2px] cursor-pointer hover:opacity-90"
           onClick={openWorkspaceModal}
         >
-          {'\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u8ffd\u52a0'}
+          {'添加工作区'}
         </button>
         <WorkspaceList
           workspaces={workspaces}
@@ -551,7 +551,7 @@ export default function App() {
                 onDrop={(event) => handleDeckTabDrop(event, deck.id)}
                 onDragEnd={resetDeckDragState}
                 title={isDesktopDragEnabled
-                  ? `${workspaceById.get(deck.workspaceId)?.path || deck.root}\nドラッグで並び替え / メインにドロップで分割表示`
+                  ? `${workspaceById.get(deck.workspaceId)?.path || deck.root}\n拖动以排序 / 拖放到主区域可分屏显示`
                   : `${workspaceById.get(deck.workspaceId)?.path || deck.root}`
                 }
               >
@@ -559,7 +559,7 @@ export default function App() {
                 <span
                   className="deck-tab-close"
                   role="button"
-                  aria-label="閉じる"
+                  aria-label="关闭"
                   onClick={(e) => { e.stopPropagation(); handleCloseDeckTab(deck.id); }}
                 >
                   ×
@@ -570,7 +570,7 @@ export default function App() {
               type="button"
               className="deck-tab deck-tab-add"
               onClick={handleOpenDeckModal}
-              title="デッキ作成"
+              title="创建终端组"
             >
               +
             </button>
@@ -587,7 +587,7 @@ export default function App() {
       >
         {activeDeckIds.length === 0 ? (
           <div className="panel flex items-center justify-center text-muted text-[13px] p-5">
-            {'デッキを作成してください。'}
+            {'请先创建终端组。'}
           </div>
         ) : (
           activeDeckIds.map((deckId) => {
@@ -603,7 +603,7 @@ export default function App() {
                       type="button"
                       className="topbar-btn-sm"
                       onClick={() => handleNewTerminalForDeck(deckId)}
-                      title="ターミナル追加"
+                      title="添加终端"
                     >
                       +
                     </button>
@@ -682,7 +682,7 @@ export default function App() {
               className="w-full text-left px-3 py-1.5 text-[13px] text-red-400 bg-transparent border-0 cursor-pointer hover:bg-list-hover"
               onClick={handleDeleteDeckFromMenu}
             >
-              {'\u30c7\u30c3\u30ad\u3092\u524a\u9664'}
+              {'删除终端组'}
             </button>
           </div>
         </>

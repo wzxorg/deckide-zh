@@ -177,7 +177,7 @@
 
   /* Drop target overlay for deck split */
   .terminal-split-container.is-drop-target::after {
-    content: 'デッキをここにドロップして分割';
+    content: '将终端组拖放到此处以分屏';
     position: absolute;
     inset: 10px;
     border: 2px dashed var(--color-accent);

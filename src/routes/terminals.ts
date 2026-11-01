@@ -11,7 +11,7 @@ import { getDefaultShell } from '../utils/shell.js';
 import { saveTerminal, deleteTerminal as deleteTerminalFromDb } from '../utils/database.js';
 import { alignToUtf8Start, skipPartialEscapeSequence } from '../utils/utf8.js';
 
-const DEFAULT_TERMINAL_TITLE = 'ターミナル';
+const DEFAULT_TERMINAL_TITLE = '终端';
 const MAX_SOCKET_BUFFERED_AMOUNT = 1024 * 1024;
 
 export function createTerminalRouter(

@@ -18,22 +18,22 @@ interface SettingsModalProps {
   onSave: (settings: Settings) => Promise<void>;
 }
 
-const LABEL_SETTINGS = '設定';
-const LABEL_SERVER = 'サーバー設定';
-const LABEL_PORT = 'ポート番号';
-const LABEL_AUTH = 'Basic認証';
-const LABEL_AUTH_ENABLE = 'Basic認証を有効にする';
-const LABEL_USERNAME = 'ユーザー名';
-const LABEL_PASSWORD = 'パスワード';
-const LABEL_PASSWORD_NOTE = '※ 12文字以上推奨';
-const LABEL_CANCEL = 'キャンセル';
+const LABEL_SETTINGS = '设置';
+const LABEL_SERVER = '服务器设置';
+const LABEL_PORT = '端口号';
+const LABEL_AUTH = 'Basic 认证';
+const LABEL_AUTH_ENABLE = '启用 Basic 认证';
+const LABEL_USERNAME = '用户名';
+const LABEL_PASSWORD = '密码';
+const LABEL_PASSWORD_NOTE = '※ 建议 12 个字符以上';
+const LABEL_CANCEL = '取消';
 const LABEL_SAVE = '保存';
-const LABEL_RESTART_NOTE = '※ 設定を保存すると、サーバーが再起動されます';
-const LABEL_WEBSOCKET = 'WebSocket設定';
-const LABEL_WS_LIMIT = '接続数上限 (IP毎)';
-const LABEL_WS_CONNECTIONS = '現在の接続数';
-const LABEL_WS_CLEAR = '全接続をクリア';
-const LABEL_WS_APPLY = '適用';
+const LABEL_RESTART_NOTE = '※ 保存设置后，服务器将重新启动';
+const LABEL_WEBSOCKET = 'WebSocket 设置';
+const LABEL_WS_LIMIT = '连接数上限（每个 IP）';
+const LABEL_WS_CONNECTIONS = '当前连接数';
+const LABEL_WS_CLEAR = '清除所有连接';
+const LABEL_WS_APPLY = '应用';
 
 const INPUT_CLASS = 'bg-panel border border-border rounded-[2px] px-2 py-1.5 text-[13px] font-mono text-ink focus:outline-none focus:border-focus';
 
@@ -126,7 +126,7 @@ export function SettingsModal({ isOpen, onClose, onSave }: SettingsModalProps) {
       onClose();
     } catch (err) {
       console.error('Failed to save settings:', err);
-      alert('設定の保存に失敗しました');
+      alert('保存设置失败');
     } finally {
       setIsSaving(false);
     }
@@ -145,7 +145,7 @@ export function SettingsModal({ isOpen, onClose, onSave }: SettingsModalProps) {
       <div className="modal w-[500px]" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="m-0 text-[14px] font-semibold" id="settings-modal-title">{LABEL_SETTINGS}</h2>
-          <button type="button" className="modal-close-btn" onClick={onClose} aria-label="閉じる">×</button>
+          <button type="button" className="modal-close-btn" onClick={onClose} aria-label="关闭">×</button>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="flex flex-col gap-4">
@@ -247,7 +247,7 @@ export function SettingsModal({ isOpen, onClose, onSave }: SettingsModalProps) {
                       </div>
                     ))
                   ) : (
-                    <div className="text-muted text-center">接続なし</div>
+                    <div className="text-muted text-center">无连接</div>
                   )}
                 </div>
               </div>
@@ -259,7 +259,7 @@ export function SettingsModal({ isOpen, onClose, onSave }: SettingsModalProps) {
                   onClick={handleWsClear}
                   disabled={isClearing}
                 >
-                  {isClearing ? 'クリア中...' : LABEL_WS_CLEAR}
+                  {isClearing ? '清除中...' : LABEL_WS_CLEAR}
                 </button>
               </div>
             </section>

@@ -36,7 +36,7 @@ export const useWorkspaces = ({
       .catch((error: unknown) => {
         if (!alive) return;
         setStatusMessage(
-          `\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u3092\u53d6\u5f97\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f: ${getErrorMessage(error)}`
+          `无法获取工作区: ${getErrorMessage(error)}`
         );
       });
 
@@ -51,7 +51,7 @@ export const useWorkspaces = ({
       const resolvedPath = trimmedPath || defaultRoot;
       if (!resolvedPath) {
         setStatusMessage(
-          '\u30d1\u30b9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002'
+          '请输入路径。'
         );
         return null;
       }
@@ -61,7 +61,7 @@ export const useWorkspaces = ({
       );
       if (exists) {
         setStatusMessage(
-          '\u540c\u3058\u30d1\u30b9\u306e\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u306f\u8ffd\u52a0\u3067\u304d\u307e\u305b\u3093\u3002'
+          '无法添加相同路径的工作区。'
         );
         return null;
       }
@@ -76,7 +76,7 @@ export const useWorkspaces = ({
         return workspace;
       } catch (error: unknown) {
         setStatusMessage(
-          `\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u3092\u8ffd\u52a0\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f: ${getErrorMessage(error)}`
+          `无法添加工作区: ${getErrorMessage(error)}`
         );
         return null;
       }
@@ -97,7 +97,7 @@ export const useWorkspaces = ({
         });
       } catch (error: unknown) {
         setStatusMessage(
-          `\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u3092\u524a\u9664\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f: ${getErrorMessage(error)}`
+          `无法删除工作区: ${getErrorMessage(error)}`
         );
       }
     },

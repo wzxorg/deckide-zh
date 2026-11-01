@@ -2,10 +2,10 @@ import { useState, useCallback } from 'react';
 import clsx from 'clsx';
 import type { GitBranch } from '../../hooks/useGitState';
 
-const LABEL_LOADING = '読み込み中...';
-const LABEL_NEW_BRANCH = '新規ブランチ';
-const LABEL_CREATE = '作成';
-const LABEL_CANCEL = 'キャンセル';
+const LABEL_LOADING = '加载中...';
+const LABEL_NEW_BRANCH = '新建分支';
+const LABEL_CREATE = '创建';
+const LABEL_CANCEL = '取消';
 
 interface BranchesTabProps {
   branches: GitBranch[];
@@ -52,7 +52,7 @@ export function BranchesTab({
             <input
               type="text"
               className="flex-1 px-2 py-1 text-xs border border-border rounded-[2px] bg-panel text-ink font-mono focus:outline-none focus:border-focus"
-              placeholder="ブランチ名..."
+              placeholder="分支名..."
               value={newBranchName}
               onChange={(e) => setNewBranchName(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -119,7 +119,7 @@ export function BranchesTab({
               </svg>
               <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-mono">{branch.name}</span>
               {branch.current && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-accent text-white rounded-[3px]">現在</span>
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-accent text-white rounded-[3px]">当前</span>
               )}
             </button>
           ))}

@@ -112,10 +112,10 @@ export const WorkspaceModal = ({
     <div className="fixed inset-0 bg-black/50 grid place-items-center z-[500]" role="dialog" aria-modal="true" aria-labelledby="workspace-modal-title">
       <form className="modal flex flex-col !overflow-hidden" ref={formRef} onSubmit={handleSubmit}>
         <div className="text-[14px] font-semibold mb-3 shrink-0" id="workspace-modal-title">
-          {'\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u8ffd\u52a0'}
+          {'添加工作区'}
         </div>
         <label className="grid gap-1 text-xs shrink-0">
-          <span>{'\u30d1\u30b9'}</span>
+          <span>{'路径'}</span>
           <input
             type="text"
             className="bg-panel border border-border rounded-[2px] px-2 py-1.5 text-[13px] font-mono text-ink focus:outline-none focus:border-focus"
@@ -147,14 +147,14 @@ export const WorkspaceModal = ({
             onClick={onClose}
             disabled={isSubmitting}
           >
-            {'\u30ad\u30e3\u30f3\u30bb\u30eb'}
+            {'取消'}
           </button>
           <button
             type="submit"
             className="bg-accent text-white border-0 px-3.5 py-1.5 text-[13px] font-medium rounded-[2px] cursor-pointer hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={isSubmitting}
           >
-            {isSubmitting ? '\u8ffd\u52a0\u4e2d...' : '\u8ffd\u52a0'}
+            {isSubmitting ? '添加中...' : '添加'}
           </button>
         </div>
       </form>

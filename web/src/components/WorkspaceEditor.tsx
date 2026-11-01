@@ -101,13 +101,13 @@ export function WorkspaceEditor({
           className="bg-transparent text-ink border-0 px-2 py-1 text-xs rounded-[2px] cursor-pointer hover:bg-list-hover"
           onClick={onCloseWorkspaceEditor}
         >
-          {'\u4e00\u89a7\u306b\u623b\u308b'}
+          {'返回列表'}
         </button>
         <button
           type="button"
           className="sidebar-toggle-btn bg-transparent text-ink border-0 px-2 py-1 text-xs rounded-[2px] cursor-pointer hover:bg-list-hover min-h-[44px] min-w-[44px]"
           onClick={() => setIsSidebarOpen((v) => !v)}
-          aria-label="\u30b5\u30a4\u30c9\u30d0\u30fc"
+          aria-label="侧边栏"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
@@ -123,7 +123,7 @@ export function WorkspaceEditor({
             type="button"
             className={clsx('activity-bar-item', sidebarPanel === 'files' && 'active')}
             onClick={() => setSidebarPanel('files')}
-            title="エクスプローラー"
+            title="资源管理器"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -136,7 +136,7 @@ export function WorkspaceEditor({
               setSidebarPanel('git');
               onRefreshGit();
             }}
-            title="ソースコントロール"
+            title="源代码管理"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 3v12M18 9a3 3 0 110 6 3 3 0 010-6zM6 21a3 3 0 110-6 3 3 0 010 6z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

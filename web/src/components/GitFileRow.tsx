@@ -1,9 +1,9 @@
 import type { GitFileStatus, GitFileStatusCode } from '../types';
 
-const LABEL_STAGE = 'ステージ';
-const LABEL_UNSTAGE = 'アンステージ';
-const LABEL_DISCARD = '変更を破棄';
-const LABEL_VIEW_DIFF = '差分を表示';
+const LABEL_STAGE = '暂存';
+const LABEL_UNSTAGE = '取消暂存';
+const LABEL_DISCARD = '放弃更改';
+const LABEL_VIEW_DIFF = '查看差异';
 
 const STATUS_LABELS: Record<GitFileStatusCode, string> = {
   modified: 'M',

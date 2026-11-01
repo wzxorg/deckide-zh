@@ -43,20 +43,20 @@ export const DeckModal = ({
   return (
     <div className="fixed inset-0 bg-black/50 grid place-items-center z-[500]" role="dialog" aria-modal="true" aria-labelledby="deck-modal-title">
       <form className="modal" ref={formRef} onSubmit={handleSubmit}>
-        <div className="text-[14px] font-semibold mb-3" id="deck-modal-title">{'\u30c7\u30c3\u30ad\u4f5c\u6210'}</div>
+        <div className="text-[14px] font-semibold mb-3" id="deck-modal-title">{'创建终端组'}</div>
         <label className="grid gap-1 text-xs">
-          <span>{'\u30c7\u30c3\u30ad\u540d (\u4efb\u610f)'}</span>
+          <span>{'终端组名称（可选）'}</span>
           <input
             type="text"
             className="bg-panel border border-border rounded-[2px] px-2 py-1.5 text-[13px] font-mono text-ink focus:outline-none focus:border-focus"
             value={deckNameDraft}
-            placeholder={'\u7a7a\u767d\u306e\u307e\u307e\u3067\u3082OK'}
+            placeholder={'留空也可以'}
             maxLength={100}
             onChange={(event) => setDeckNameDraft(event.target.value)}
           />
         </label>
         <label className="grid gap-1 text-xs mt-3">
-          <span>{'\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9'}</span>
+          <span>{'工作区'}</span>
           <select
             className="bg-panel border border-border rounded-[2px] px-2 py-1.5 text-[13px] font-mono text-ink focus:outline-none focus:border-focus"
             value={deckWorkspaceId}
@@ -76,14 +76,14 @@ export const DeckModal = ({
             onClick={onClose}
             disabled={isSubmitting}
           >
-            {'\u30ad\u30e3\u30f3\u30bb\u30eb'}
+            {'取消'}
           </button>
           <button
             type="submit"
             className="bg-accent text-white border-0 px-3.5 py-1.5 text-[13px] font-medium rounded-[2px] cursor-pointer hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={isSubmitting}
           >
-            {isSubmitting ? '\u4f5c\u6210\u4e2d...' : '\u4f5c\u6210'}
+            {isSubmitting ? '创建中...' : '创建'}
           </button>
         </div>
       </form>

@@ -9,8 +9,8 @@ interface TopBarProps {
   status?: string;
 }
 
-const LABEL_PROJECT = '\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9';
-const LABEL_TERMINAL = '\u30bf\u30fc\u30df\u30ca\u30eb';
+const LABEL_PROJECT = '工作区';
+const LABEL_TERMINAL = '终端';
 
 export function TopBar({ view, workspace, apiBase, status }: TopBarProps) {
   return (

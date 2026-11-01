@@ -10,11 +10,11 @@ interface TerminalPaneProps {
   onExitTerminal: (terminalId: string) => void;
 }
 
-// ターミナル数に基づいて最適なグリッドを自動計算
+// 根据终端数量自动计算最优网格
 function getOptimalGrid(count: number) {
   if (count <= 1) return { cols: 1, rows: 1 };
 
-  // 正方形に近い形を目指す
+  // 尽量接近正方形
   const cols = Math.ceil(Math.sqrt(count));
   const rows = Math.ceil(count / cols);
 
@@ -59,7 +59,7 @@ export function TerminalPane({
     <section className={clsx('terminal-pane', mobileMode === 'expanded' && 'terminal-pane-expanded')}>
       {terminals.length === 0 ? (
         <div className="terminal-empty">
-          <span className="terminal-empty-text">ターミナルを追加</span>
+          <span className="terminal-empty-text">添加终端</span>
         </div>
       ) : (
         <>
@@ -69,7 +69,7 @@ export function TerminalPane({
               className="terminal-back-btn"
               onClick={() => setExpandedTerminalId(null)}
             >
-              ← 一覧
+              ← 返回列表
             </button>
           )}
           <div

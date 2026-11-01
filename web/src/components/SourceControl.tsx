@@ -6,14 +6,14 @@ import { ChangesTab } from './git/ChangesTab';
 import { BranchesTab } from './git/BranchesTab';
 import { HistoryTab } from './git/HistoryTab';
 
-const LABEL_SOURCE_CONTROL = 'ソースコントロール';
-const LABEL_NOT_GIT_REPO = 'Gitリポジトリではありません';
-const LABEL_SELECT_WORKSPACE = 'ワークスペースを選択してください';
-const LABEL_LOADING = '読み込み中...';
-const LABEL_REFRESH = '更新';
-const LABEL_CHANGES = '変更';
-const LABEL_BRANCHES = 'ブランチ';
-const LABEL_HISTORY = '履歴';
+const LABEL_SOURCE_CONTROL = '源代码管理';
+const LABEL_NOT_GIT_REPO = '不是 Git 仓库';
+const LABEL_SELECT_WORKSPACE = '请选择工作区';
+const LABEL_LOADING = '加载中...';
+const LABEL_REFRESH = '刷新';
+const LABEL_CHANGES = '更改';
+const LABEL_BRANCHES = '分支';
+const LABEL_HISTORY = '历史';
 
 type TabType = 'changes' | 'branches' | 'history';
 

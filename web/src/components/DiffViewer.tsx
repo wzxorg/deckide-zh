@@ -3,9 +3,9 @@ import type { GitDiff } from '../types';
 import { EDITOR_FONT_FAMILY, EDITOR_FONT_SIZE } from '../constants';
 import { getLanguageFromPath } from '../utils';
 
-const LABEL_DIFF_VIEWER = '差分ビューア';
-const LABEL_LOADING = '読み込み中...';
-const LABEL_CLOSE = '閉じる';
+const LABEL_DIFF_VIEWER = '差异查看器';
+const LABEL_LOADING = '加载中...';
+const LABEL_CLOSE = '关闭';
 const MONACO_THEME_DARK = 'vs-dark';
 const MONACO_THEME_LIGHT = 'vs';
 

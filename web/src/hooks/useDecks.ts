@@ -48,7 +48,7 @@ export const useDecks = ({
       })
       .catch((error: unknown) => {
         if (!alive) return;
-        setStatusMessage(`デッキを取得できませんでした: ${getErrorMessage(error)}`);
+        setStatusMessage(`无法获取终端组: ${getErrorMessage(error)}`);
       });
 
     return () => {
@@ -80,7 +80,7 @@ export const useDecks = ({
         return deck;
       } catch (error: unknown) {
         setStatusMessage(
-          `デッキの作成に失敗しました: ${getErrorMessage(error)}`
+          `创建终端组失败: ${getErrorMessage(error)}`
         );
         return null;
       }
@@ -101,7 +101,7 @@ export const useDecks = ({
         });
       } catch (error: unknown) {
         setStatusMessage(
-          `\u30c7\u30c3\u30ad\u306e\u524a\u9664\u306b\u5931\u6557\u3057\u307e\u3057\u305f: ${getErrorMessage(error)}`
+          `删除终端组失败: ${getErrorMessage(error)}`
         );
       }
     },
@@ -129,7 +129,7 @@ export const useDecks = ({
         }));
       } catch (error: unknown) {
         setStatusMessage(
-          `ターミナルを起動できませんでした: ${getErrorMessage(error)}`
+          `无法启动终端: ${getErrorMessage(error)}`
         );
       }
     },
@@ -146,7 +146,7 @@ export const useDecks = ({
         }));
       } catch (error: unknown) {
         setStatusMessage(
-          `ターミナルを削除できませんでした: ${getErrorMessage(error)}`
+          `无法删除终端: ${getErrorMessage(error)}`
         );
       }
     },

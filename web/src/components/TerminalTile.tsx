@@ -20,7 +20,7 @@ interface TerminalTileProps {
   onExit: () => void;
 }
 
-const TEXT_CLOSED = '接続が終了しました。';
+const TEXT_CLOSED = '连接已断开。';
 const MAX_RECONNECT_ATTEMPTS = 5;
 const RECONNECT_BASE_DELAY_MS = 1000;
 const TERMINAL_REMOVED_REASONS = new Set([
@@ -773,7 +773,7 @@ export function TerminalTile({
           const delay = RECONNECT_BASE_DELAY_MS * Math.pow(2, reconnectAttempts - 1);
           reconnectTimeout = setTimeout(() => connect(true), delay);
         } else {
-          term.write(`\r\n\x1b[31m接続エラー: ${err instanceof Error ? err.message : 'Unknown error'}\x1b[0m\r\n`);
+          term.write(`\r\n\x1b[31m连接错误: ${err instanceof Error ? err.message : 'Unknown error'}\x1b[0m\r\n`);
         }
       }
     };
@@ -821,8 +821,8 @@ export function TerminalTile({
         <button
           type="button"
           className="terminal-close-btn"
-          onClick={() => { if (window.confirm('このターミナルを閉じますか？')) onDelete(); }}
-          aria-label="ターミナルを閉じる"
+          onClick={() => { if (window.confirm('确定关闭此终端吗？')) onDelete(); }}
+          aria-label="关闭终端"
         >
           ×
         </button>

@@ -15,7 +15,7 @@ interface EditorPaneProps {
   theme: 'light' | 'dark';
 }
 
-const LABEL_EMPTY = 'ファイルを選択してください';
+const LABEL_EMPTY = '请选择文件';
 const MONACO_THEME_DARK = 'vs-dark';
 const MONACO_THEME_LIGHT = 'vs';
 
@@ -132,7 +132,7 @@ export function EditorPane({
           </div>
           <div className="editor-welcome-text">{LABEL_EMPTY}</div>
           <div className="editor-welcome-hint">
-            左のファイルツリーからファイルを選択
+            从左侧文件树中选择文件
           </div>
         </div>
       </div>
@@ -178,7 +178,7 @@ export function EditorPane({
                   type="button"
                   className="editor-tab-close"
                   onClick={(e) => handleCloseTab(e, file.id)}
-                  aria-label="閉じる"
+                  aria-label="关闭"
                 >
                   <svg viewBox="0 0 24 24">
                     <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

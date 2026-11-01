@@ -1,6 +1,6 @@
 import type { GitLogEntry } from '../../hooks/useGitState';
 
-const LABEL_LOADING = '読み込み中...';
+const LABEL_LOADING = '加载中...';
 
 interface HistoryTabProps {
   logs: GitLogEntry[];
@@ -13,7 +13,7 @@ export function HistoryTab({ logs, logsLoading }: HistoryTabProps) {
       {logsLoading ? (
         <div className="flex items-center justify-center h-full text-muted text-[13px] p-5">{LABEL_LOADING}</div>
       ) : logs.length === 0 ? (
-        <div className="flex items-center justify-center h-full text-muted text-[13px] p-5">コミット履歴がありません</div>
+        <div className="flex items-center justify-center h-full text-muted text-[13px] p-5">暂无提交历史</div>
       ) : (
         <div className="flex flex-col">
           {logs.map((log) => (

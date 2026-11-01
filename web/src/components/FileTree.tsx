@@ -4,11 +4,11 @@ import type { FileTreeNode, GitFileStatus } from '../types';
 import { FileTreeContextMenu } from './FileTreeContextMenu';
 import type { ContextMenu } from './FileTreeContextMenu';
 
-const LABEL_LOADING = '読み込み中...';
-const LABEL_FILES = 'ファイル';
-const LABEL_REFRESH = '更新';
-const LABEL_EMPTY = 'ファイルが見つかりません。';
-const LABEL_BACK = '戻る';
+const LABEL_LOADING = '加载中...';
+const LABEL_FILES = '文件';
+const LABEL_REFRESH = '刷新';
+const LABEL_EMPTY = '未找到文件。';
+const LABEL_BACK = '返回';
 
 function getGitStatusClass(
   path: string,
@@ -153,11 +153,11 @@ export function FileTree({
   const handleDelete = useCallback((node: FileTreeNode) => {
     setContextMenu(null);
     if (node.type === 'dir') {
-      if (window.confirm(`フォルダ "${node.name}" を削除しますか？\n中のファイルも全て削除されます。`)) {
+      if (window.confirm(`确定删除文件夹 "${node.name}" 吗？\n其中的文件也将一并删除。`)) {
         onDeleteDirectory?.(node.path);
       }
     } else {
-      if (window.confirm(`ファイル "${node.name}" を削除しますか？`)) {
+      if (window.confirm(`确定删除文件 "${node.name}" 吗？`)) {
         onDeleteFile?.(node.path);
       }
     }
@@ -204,7 +204,7 @@ export function FileTree({
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleInputKeyDown}
           onBlur={handleInputSubmit}
-          placeholder={newItemInput.type === 'dir' ? 'フォルダ名' : 'ファイル名'}
+          placeholder={newItemInput.type === 'dir' ? '文件夹名' : '文件名'}
         />
       </div>
     );

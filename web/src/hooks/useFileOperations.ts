@@ -125,7 +125,7 @@ export const useFileOperations = ({
       };
       updateWorkspaceState(editorWorkspaceId, (state) => ({
         ...state,
-        files: [...state.files, { ...tempFile, contents: '読み込み中...' }],
+        files: [...state.files, { ...tempFile, contents: '加载中...' }],
         activeFileId: tempFileId
       }));
 
@@ -148,7 +148,7 @@ export const useFileOperations = ({
             activeFileId: state.files.length > 1 ? state.files[0].id : null
           }));
           setStatusMessage(
-            `ファイルを開けませんでした: ${getErrorMessage(error)}`
+            `无法打开文件: ${getErrorMessage(error)}`
           );
         });
     },
@@ -185,7 +185,7 @@ export const useFileOperations = ({
         setStatusMessage(SAVED_MESSAGE);
       } catch (error: unknown) {
         setStatusMessage(
-          `保存に失敗しました: ${getErrorMessage(error)}`
+          `保存失败: ${getErrorMessage(error)}`
         );
       } finally {
         setSavingFileId(null);
@@ -240,9 +240,9 @@ export const useFileOperations = ({
           ...state,
           tree: addTreeNode(state.tree, parentPath, newNode)
         }));
-        setStatusMessage(`ファイルを作成しました: ${fileName}`);
+        setStatusMessage(`已创建文件: ${fileName}`);
       } catch (error: unknown) {
-        setStatusMessage(`ファイル作成に失敗しました: ${getErrorMessage(error)}`);
+        setStatusMessage(`创建文件失败: ${getErrorMessage(error)}`);
       }
     },
     [editorWorkspaceId, updateWorkspaceState, setStatusMessage]
@@ -266,9 +266,9 @@ export const useFileOperations = ({
           ...state,
           tree: addTreeNode(state.tree, parentPath, newNode)
         }));
-        setStatusMessage(`フォルダを作成しました: ${dirName}`);
+        setStatusMessage(`已创建文件夹: ${dirName}`);
       } catch (error: unknown) {
-        setStatusMessage(`フォルダ作成に失敗しました: ${getErrorMessage(error)}`);
+        setStatusMessage(`创建文件夹失败: ${getErrorMessage(error)}`);
       }
     },
     [editorWorkspaceId, updateWorkspaceState, setStatusMessage]
@@ -294,9 +294,9 @@ export const useFileOperations = ({
             tree: removeTreeNode(state.tree, filePath)
           };
         });
-        setStatusMessage(`ファイルを削除しました`);
+        setStatusMessage(`已删除文件`);
       } catch (error: unknown) {
-        setStatusMessage(`ファイル削除に失敗しました: ${getErrorMessage(error)}`);
+        setStatusMessage(`删除文件失败: ${getErrorMessage(error)}`);
       }
     },
     [editorWorkspaceId, updateWorkspaceState, setStatusMessage]
@@ -322,9 +322,9 @@ export const useFileOperations = ({
             tree: removeTreeNode(state.tree, dirPath)
           };
         });
-        setStatusMessage(`フォルダを削除しました`);
+        setStatusMessage(`已删除文件夹`);
       } catch (error: unknown) {
-        setStatusMessage(`フォルダ削除に失敗しました: ${getErrorMessage(error)}`);
+        setStatusMessage(`删除文件夹失败: ${getErrorMessage(error)}`);
       }
     },
     [editorWorkspaceId, updateWorkspaceState, setStatusMessage]
