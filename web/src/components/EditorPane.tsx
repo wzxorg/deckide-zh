@@ -374,6 +374,7 @@ export function EditorPane({
                   cursorSmoothCaretAnimation: 'on',
                   renderLineHighlight: 'all',
                   scrollBeyondLastLine: false,
+                  wordWrap: isMarkdown ? 'on' : 'off',
                   automaticLayout: true,
                   padding: { top: 8, bottom: 8 },
                   lineNumbers: 'on',
