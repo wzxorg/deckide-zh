@@ -126,7 +126,7 @@ export const WorkspaceModal = ({
             onChange={(event) => setWorkspacePathDraft(event.target.value)}
           />
         </label>
-        <div className="flex-1 min-h-0 mt-3">
+        <div className="flex-1 min-h-0 mt-3 flex flex-col">
           <FileTree
             root={previewRoot}
             entries={previewTree}
