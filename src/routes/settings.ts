@@ -1,7 +1,13 @@
 import { Hono } from 'hono';
 import fs from 'node:fs/promises';
 import { createHttpError, handleError } from '../utils/error.js';
-import { PORT, BASIC_AUTH_USER, BASIC_AUTH_PASSWORD, SETTINGS_FILE } from '../config.js';
+import {
+  PORT,
+  BASIC_AUTH_USER,
+  BASIC_AUTH_PASSWORD,
+  SETTINGS_FILE,
+  setBasicAuthCredentials
+} from '../config.js';
 
 interface Settings {
   port: number;
@@ -86,21 +92,20 @@ export function createSettingsRouter() {
       // Save settings
       await saveSettings(newSettings);
 
-      // Update environment variables for current process
-      process.env.PORT = String(newSettings.port);
+      // Auth changes take effect immediately; only the port needs a restart.
       if (newSettings.basicAuthEnabled) {
-        process.env.BASIC_AUTH_USER = newSettings.basicAuthUser;
-        process.env.BASIC_AUTH_PASSWORD = newSettings.basicAuthPassword;
+        setBasicAuthCredentials(newSettings.basicAuthUser, newSettings.basicAuthPassword);
       } else {
-        delete process.env.BASIC_AUTH_USER;
-        delete process.env.BASIC_AUTH_PASSWORD;
+        setBasicAuthCredentials(undefined, undefined);
       }
+      const portChanged = newSettings.port !== PORT;
 
-      // Return success - client should restart server
       return c.json({
         success: true,
-        message: 'Settings saved. Server restart required.',
-        requiresRestart: true
+        message: portChanged
+          ? 'Settings saved. Restart required for the port change.'
+          : 'Settings saved.',
+        requiresRestart: portChanged
       });
     } catch (error) {
       return handleError(c, error);

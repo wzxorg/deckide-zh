@@ -278,7 +278,7 @@ export default function App() {
       }
 
       await response.json();
-      setStatusMessage('设置已保存，请刷新浏览器。');
+      setStatusMessage('设置已保存，正在刷新页面…');
 
       setTimeout(() => {
         window.location.reload();

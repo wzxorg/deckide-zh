@@ -38,8 +38,23 @@ function parseIntEnv(val: string | number | undefined, defaultVal: number): numb
 export const DEFAULT_ROOT = process.env.DEFAULT_ROOT || os.homedir();
 export const PORT = parseIntEnv(process.env.PORT ?? fileSettings.port, 8787);
 export const HOST = process.env.HOST || '0.0.0.0';
-export const BASIC_AUTH_USER = process.env.BASIC_AUTH_USER || (fileSettings.basicAuthEnabled ? fileSettings.basicAuthUser : undefined);
-export const BASIC_AUTH_PASSWORD = process.env.BASIC_AUTH_PASSWORD || (fileSettings.basicAuthEnabled ? fileSettings.basicAuthPassword : undefined);
+const initialBasicAuthUser = process.env.BASIC_AUTH_USER || (fileSettings.basicAuthEnabled ? fileSettings.basicAuthUser : undefined);
+const initialBasicAuthPassword = process.env.BASIC_AUTH_PASSWORD || (fileSettings.basicAuthEnabled ? fileSettings.basicAuthPassword : undefined);
+
+export const BASIC_AUTH_USER = initialBasicAuthUser;
+export const BASIC_AUTH_PASSWORD = initialBasicAuthPassword;
+
+let currentBasicAuthUser = initialBasicAuthUser;
+let currentBasicAuthPassword = initialBasicAuthPassword;
+
+export function getBasicAuthCredentials(): { username?: string; password?: string } {
+  return { username: currentBasicAuthUser, password: currentBasicAuthPassword };
+}
+
+export function setBasicAuthCredentials(username?: string, password?: string): void {
+  currentBasicAuthUser = username;
+  currentBasicAuthPassword = password;
+}
 export const CORS_ORIGIN = process.env.CORS_ORIGIN;
 export const NODE_ENV = process.env.NODE_ENV || 'development';
 export const MAX_FILE_SIZE = parseIntEnv(process.env.MAX_FILE_SIZE, 10 * 1024 * 1024);

@@ -100,9 +100,7 @@ export async function createServer() {
     onError: (c) => c.json({ error: 'Request body too large' }, 413),
   }));
 
-  if (basicAuthMiddleware) {
-    app.use('/api/*', basicAuthMiddleware);
-  }
+  app.use('*', basicAuthMiddleware);
 
   app.get('/health', (c) =>
     c.json({ status: 'ok', timestamp: new Date().toISOString(), uptime: process.uptime() })
