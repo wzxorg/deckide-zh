@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { WebViewInstance, WebViewMode } from '../types';
 import { getWebViewStorageKey } from '../utils/webviewUtils';
+import { createId } from '../utils/idUtils';
 
 interface WebViewState {
   workspaceId: string;
@@ -88,7 +89,7 @@ export function useWebViews(workspaceId: string | null) {
     setState((prev) => {
       if (!prev.workspaceId) return prev;
       const instance: WebViewInstance = {
-        id: crypto.randomUUID(),
+        id: createId(),
         name: `Claude ${prev.nextIndex}`
       };
       return {

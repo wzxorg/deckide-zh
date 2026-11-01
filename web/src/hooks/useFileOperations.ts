@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { EditorFile, FileTreeNode, WorkspaceState } from '../types';
 import { listFiles, readFile, writeFile, createFile, deleteFile, createDirectory, deleteDirectory } from '../api';
 import { getErrorMessage, getLanguageFromPath, toTreeNodes, SAVED_MESSAGE, withTimeout, addTreeNode, removeTreeNode, updateTreeNode } from '../utils';
+import { createId } from '../utils/idUtils';
 
 interface UseFileOperationsProps {
   editorWorkspaceId: string | null;
@@ -114,7 +115,7 @@ export const useFileOperations = ({
       }
 
       // Show loading state by setting a temporary file
-      const tempFileId = crypto.randomUUID();
+      const tempFileId = createId();
       const tempFile: EditorFile = {
         id: tempFileId,
         name: entry.name,
