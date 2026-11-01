@@ -12,13 +12,17 @@ interface FileTreeContextMenuProps {
   onNewFile: (parentPath: string, depth: number) => void;
   onNewFolder: (parentPath: string, depth: number) => void;
   onDelete: (node: FileTreeNode) => void;
+  onCopyAbsolutePath: (node: FileTreeNode) => void;
+  onCopyRelativePath: (node: FileTreeNode) => void;
 }
 
 export function FileTreeContextMenu({
   contextMenu,
   onNewFile,
   onNewFolder,
-  onDelete
+  onDelete,
+  onCopyAbsolutePath,
+  onCopyRelativePath
 }: FileTreeContextMenuProps) {
   return (
     <div
@@ -47,6 +51,21 @@ export function FileTreeContextMenu({
       {contextMenu.node && !contextMenu.isRoot && (
         <>
           {contextMenu.node.type === 'dir' && <div className="h-px my-1 bg-border" />}
+          <button
+            type="button"
+            className="block w-full px-3 py-1.5 text-[13px] text-left bg-transparent border-0 text-ink cursor-pointer hover:bg-list-hover"
+            onClick={() => onCopyAbsolutePath(contextMenu.node!)}
+          >
+            复制绝对路径
+          </button>
+          <button
+            type="button"
+            className="block w-full px-3 py-1.5 text-[13px] text-left bg-transparent border-0 text-ink cursor-pointer hover:bg-list-hover"
+            onClick={() => onCopyRelativePath(contextMenu.node!)}
+          >
+            复制相对路径
+          </button>
+          <div className="h-px my-1 bg-border" />
           <button
             type="button"
             className="block w-full px-3 py-1.5 text-[13px] text-left bg-transparent border-0 text-[#f14c4c] cursor-pointer hover:bg-[rgba(241,76,76,0.1)]"

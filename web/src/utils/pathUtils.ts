@@ -30,6 +30,19 @@ export function joinPath(base: string, next: string): string {
 }
 
 /**
+ * Joins a workspace root with a forward-slash relative path using the
+ * separator style of the root.
+ */
+export function toAbsolutePath(root: string, relativePath: string): string {
+  if (!relativePath) return root;
+  const separator = /^[A-Za-z]:[\\/]/.test(root) || root.includes('\\') ? '\\' : '/';
+  const trimmedRoot = root.replace(/[\\/]+$/, '');
+  const segments = relativePath.replace(/\\/g, '/').split('/').filter(Boolean);
+  const joined = segments.join(separator);
+  return trimmedRoot ? `${trimmedRoot}${separator}${joined}` : `${separator}${joined}`;
+}
+
+/**
  * Gets the parent directory path
  */
 export function getParentPath(value: string): string {

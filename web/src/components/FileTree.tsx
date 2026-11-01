@@ -3,6 +3,8 @@ import clsx from 'clsx';
 import type { FileTreeNode, GitFileStatus } from '../types';
 import { FileTreeContextMenu } from './FileTreeContextMenu';
 import type { ContextMenu } from './FileTreeContextMenu';
+import { toAbsolutePath } from '../utils/pathUtils';
+import { copyTextToClipboard } from '../utils/clipboardUtils';
 
 const LABEL_LOADING = '加载中...';
 const LABEL_FILES = '文件';
@@ -108,8 +110,10 @@ export function FileTree({
   const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null);
   const [newItemInput, setNewItemInput] = useState<NewItemInput | null>(null);
   const [inputValue, setInputValue] = useState('');
+  const [copyMessage, setCopyMessage] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const treeRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const safeEntries = entries ?? [];
 
@@ -129,10 +133,16 @@ export function FileTree({
     }
   }, [newItemInput]);
 
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+  }, []);
+
   const handleContextMenu = useCallback((e: React.MouseEvent, node: FileTreeNode | null, isRoot = false) => {
     e.preventDefault();
     e.stopPropagation();
-    const MENU_W = 180, MENU_H = 150;
+    const MENU_W = 180, MENU_H = 190;
     const x = Math.min(e.clientX, window.innerWidth - MENU_W - 4);
     const y = Math.min(e.clientY, window.innerHeight - MENU_H - 4);
     setContextMenu({ x, y, node, isRoot });
@@ -162,6 +172,17 @@ export function FileTree({
       }
     }
   }, [onDeleteFile, onDeleteDirectory]);
+
+  const handleCopyPath = useCallback(async (node: FileTreeNode, kind: 'absolute' | 'relative') => {
+    setContextMenu(null);
+    const value = kind === 'absolute' ? toAbsolutePath(root, node.path) : node.path;
+    const copied = await copyTextToClipboard(value);
+    setCopyMessage(copied ? `已复制${kind === 'absolute' ? '绝对' : '相对'}路径` : '复制失败');
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => setCopyMessage(''), 1800);
+  }, [root]);
 
   const handleInputSubmit = useCallback(() => {
     if (!newItemInput || !inputValue.trim()) {
@@ -297,8 +318,19 @@ export function FileTree({
           onNewFile={handleNewFile}
           onNewFolder={handleNewFolder}
           onDelete={handleDelete}
+          onCopyAbsolutePath={(node) => handleCopyPath(node, 'absolute')}
+          onCopyRelativePath={(node) => handleCopyPath(node, 'relative')}
         />
       )}
+
+      {copyMessage ? (
+        <div
+          className="fixed left-1/2 -translate-x-1/2 bottom-20 z-[1200] bg-panel border border-border text-ink text-xs px-3 py-1.5 rounded shadow-lg pointer-events-none"
+          role="status"
+        >
+          {copyMessage}
+        </div>
+      ) : null}
     </section>
   );
 }
