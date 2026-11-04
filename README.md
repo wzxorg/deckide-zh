@@ -12,6 +12,7 @@
 - **文件资源管理器** — 创建、删除文件/文件夹，支持右键菜单
 - **终端缓冲区持久化** — WebSocket 断开/重连时完整恢复终端输出
 - **Markdown 预览** — 支持 GFM 和 KaTeX 公式渲染，可整体预览或分屏预览，并显示工作区内的相对路径图片
+- **PDF 预览** — 基于 pdf.js，支持连续滚动、翻页、缩放、适应宽度和 Range 读取，兼顾大文件与中文文档
 - **Claude UI 嵌入** — 在同一主机的 8880 端口嵌入 Claude UI，支持多实例标签、独占/分屏视图，隐藏后继续在后台运行
 - **Basic 认证** — 可通过 CLI 或浏览器设置页面启用认证
 - **CLI 工具** — 通过 `deckide` 命令后台启动、停止和管理配置
@@ -137,7 +138,7 @@ ide/
 
 | 层级 | 技术 |
 |------|------|
-| 前端 | React 18, Vite, Tailwind CSS 4, Monaco Editor, xterm.js 5 |
+| 前端 | React 18, Vite, Tailwind CSS 4, Monaco Editor, xterm.js 5, pdf.js |
 | 后端 | Hono, node-pty, simple-git, WebSocket (ws), Zod |
 | 数据库 | Node.js 内置 SQLite (`node:sqlite`) |
 | 语言 | TypeScript |
@@ -154,7 +155,8 @@ ide/
 | `BASIC_AUTH_PASSWORD` | Basic 认证密码（生产环境建议 12 个字符以上） | — |
 | `CORS_ORIGIN` | CORS 允许的源（生产环境必填） | — |
 | `NODE_ENV` | 运行环境 | development |
-| `MAX_FILE_SIZE` | 最大文件大小 (bytes) | 10485760 (10MB) |
+| `MAX_FILE_SIZE` | 最大文本文件大小 (bytes) | 10485760 (10MB) |
+| `MAX_PDF_SIZE` | PDF 最大文件大小 (bytes) | 104857600 (100MB) |
 | `TERMINAL_BUFFER_LIMIT` | 终端缓冲区上限 (bytes) | 500000 |
 | `TRUST_PROXY` | 信任代理头 | false |
 | `DECKIDE_DATA_DIR` | 数据目录 | ~/.deckide |
@@ -186,6 +188,7 @@ ide/
 | GET | `/api/files` | 目录列表 |
 | GET | `/api/preview` | 目录预览 |
 | GET | `/api/file` | 读取文件 |
+| GET | `/api/pdf` | PDF 文件（支持 Range） |
 | PUT | `/api/file` | 保存文件 |
 | POST | `/api/file` | 创建文件 |
 | DELETE | `/api/file` | 删除文件 |

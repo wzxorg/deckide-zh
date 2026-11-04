@@ -34,6 +34,8 @@ export interface FileTreeNode extends FileSystemEntry {
 }
 
 // Editor file representation
+export type EditorFileKind = 'text' | 'pdf';
+
 export interface EditorFile {
   id: string;
   name: string;
@@ -41,6 +43,7 @@ export interface EditorFile {
   language: string;
   contents: string;
   dirty: boolean;
+  kind?: EditorFileKind;
 }
 
 // Terminal session

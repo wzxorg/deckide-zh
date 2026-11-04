@@ -8,6 +8,10 @@ const MarkdownPreview = lazy(() =>
   import('./MarkdownPreview').then((module) => ({ default: module.MarkdownPreview }))
 );
 
+const PdfPreview = lazy(() =>
+  import('./PdfPreview').then((module) => ({ default: module.PdfPreview }))
+);
+
 type EditorViewMode = 'edit' | 'preview' | 'split';
 
 interface EditorPaneProps {
@@ -39,6 +43,7 @@ function getFileIcon(filename: string): { icon: string; color: string } {
     css: { icon: '#', color: '#264de4' },
     scss: { icon: 'S', color: '#cc6699' },
     md: { icon: 'M↓', color: '#083fa1' },
+    pdf: { icon: 'PDF', color: '#d32f2f' },
     py: { icon: 'PY', color: '#3776ab' },
     go: { icon: 'GO', color: '#00add8' },
     rs: { icon: 'RS', color: '#dea584' },
@@ -65,6 +70,7 @@ function getLanguageDisplay(language: string): string {
     css: 'CSS',
     scss: 'SCSS',
     markdown: 'Markdown',
+    pdf: 'PDF',
     python: 'Python',
     go: 'Go',
     rust: 'Rust',
@@ -104,6 +110,7 @@ export function EditorPane({
   const splitContainerRef = useRef<HTMLDivElement>(null);
 
   const isMarkdown = activeFile?.language === 'markdown';
+  const isPdf = activeFile?.kind === 'pdf';
   const requestedMode = previewState.fileId === activeFileId ? previewState.mode : 'edit';
   const viewMode: EditorViewMode = isMarkdown
     ? isNarrow && requestedMode === 'split'
@@ -123,7 +130,7 @@ export function EditorPane({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (!activeFileId) return;
+      if (!activeFileId || isPdf) return;
       const isSave =
         (event.ctrlKey || event.metaKey) &&
         event.key.toLowerCase() === 's';
@@ -133,7 +140,7 @@ export function EditorPane({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeFileId, onSaveFile]);
+  }, [activeFileId, isPdf, onSaveFile]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 720px)');
@@ -349,6 +356,11 @@ export function EditorPane({
       {/* Editor Area */}
       <div className="editor-content">
         {activeFile ? (
+          isPdf ? (
+            <Suspense fallback={<div className="pdf-state">正在加载 PDF 预览…</div>}>
+              <PdfPreview workspaceId={workspaceId} filePath={activeFile.path} />
+            </Suspense>
+          ) : (
           <div
             ref={splitContainerRef}
             className={clsx('editor-preview-layout', `mode-${viewMode}`)}
@@ -410,6 +422,7 @@ export function EditorPane({
               </>
             )}
           </div>
+          )
         ) : (
           <div className="editor-no-file">
             <span>{LABEL_EMPTY}</span>
@@ -430,13 +443,19 @@ export function EditorPane({
             </span>
           </div>
           <div className="editor-statusbar-right">
-            <span className="editor-status-item">
-              Ln {cursorPosition.line}, Col {cursorPosition.column}
-            </span>
-            <span className="editor-status-item">UTF-8</span>
-            <span className="editor-status-item">
-              {getLanguageDisplay(activeFile.language)}
-            </span>
+            {isPdf ? (
+              <span className="editor-status-item">PDF</span>
+            ) : (
+              <>
+                <span className="editor-status-item">
+                  Ln {cursorPosition.line}, Col {cursorPosition.column}
+                </span>
+                <span className="editor-status-item">UTF-8</span>
+                <span className="editor-status-item">
+                  {getLanguageDisplay(activeFile.language)}
+                </span>
+              </>
+            )}
           </div>
         </div>
       )}

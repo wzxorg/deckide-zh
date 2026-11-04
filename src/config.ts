@@ -58,6 +58,7 @@ export function setBasicAuthCredentials(username?: string, password?: string): v
 export const CORS_ORIGIN = process.env.CORS_ORIGIN;
 export const NODE_ENV = process.env.NODE_ENV || 'development';
 export const MAX_FILE_SIZE = parseIntEnv(process.env.MAX_FILE_SIZE, 10 * 1024 * 1024);
+export const MAX_PDF_SIZE = parseIntEnv(process.env.MAX_PDF_SIZE, 100 * 1024 * 1024);
 export const TERMINAL_BUFFER_LIMIT = parseIntEnv(process.env.TERMINAL_BUFFER_LIMIT, 500_000);
 export const MAX_REQUEST_BODY_SIZE = parseIntEnv(process.env.MAX_REQUEST_BODY_SIZE, 1024 * 1024); // 1MB default
 export const TRUST_PROXY = process.env.TRUST_PROXY === 'true'; // Only trust proxy headers if explicitly enabled
@@ -97,6 +98,11 @@ if (!Number.isFinite(PORT) || PORT < 1 || PORT > 65535) {
 
 if (!Number.isFinite(MAX_FILE_SIZE) || MAX_FILE_SIZE < 1024) {
   console.error('CRITICAL: Invalid MAX_FILE_SIZE value');
+  process.exit(1);
+}
+
+if (!Number.isFinite(MAX_PDF_SIZE) || MAX_PDF_SIZE < 1024) {
+  console.error('CRITICAL: Invalid MAX_PDF_SIZE value');
   process.exit(1);
 }
 

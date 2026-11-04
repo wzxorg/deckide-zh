@@ -114,20 +114,41 @@ export const useFileOperations = ({
         return;
       }
 
+      const fileId = createId();
+      const isPdf = entry.path.toLowerCase().endsWith('.pdf');
+
+      if (isPdf) {
+        const pdfFile: EditorFile = {
+          id: fileId,
+          name: entry.name,
+          path: entry.path,
+          language: 'pdf',
+          contents: '',
+          dirty: false,
+          kind: 'pdf'
+        };
+        updateWorkspaceState(editorWorkspaceId, (state) => ({
+          ...state,
+          files: [...state.files, pdfFile],
+          activeFileId: fileId
+        }));
+        return;
+      }
+
       // Show loading state by setting a temporary file
-      const tempFileId = createId();
       const tempFile: EditorFile = {
-        id: tempFileId,
+        id: fileId,
         name: entry.name,
         path: entry.path,
         language: getLanguageFromPath(entry.path),
         contents: '',
-        dirty: false
+        dirty: false,
+        kind: 'text'
       };
       updateWorkspaceState(editorWorkspaceId, (state) => ({
         ...state,
         files: [...state.files, { ...tempFile, contents: '加载中...' }],
-        activeFileId: tempFileId
+        activeFileId: fileId
       }));
 
       withTimeout(readFile(editorWorkspaceId, entry.path), 15000)
@@ -135,7 +156,7 @@ export const useFileOperations = ({
           updateWorkspaceState(editorWorkspaceId, (state) => ({
             ...state,
             files: state.files.map((f) =>
-              f.id === tempFileId
+              f.id === fileId
                 ? { ...f, contents: data.contents }
                 : f
             )
@@ -145,7 +166,7 @@ export const useFileOperations = ({
           // Remove the temp file on error
           updateWorkspaceState(editorWorkspaceId, (state) => ({
             ...state,
-            files: state.files.filter((f) => f.id !== tempFileId),
+            files: state.files.filter((f) => f.id !== fileId),
             activeFileId: state.files.length > 1 ? state.files[0].id : null
           }));
           setStatusMessage(
@@ -173,7 +194,7 @@ export const useFileOperations = ({
     async (fileId: string) => {
       if (!editorWorkspaceId) return;
       const file = activeWorkspaceState.files.find((item) => item.id === fileId);
-      if (!file) return;
+      if (!file || file.kind === 'pdf') return;
       setSavingFileId(fileId);
       try {
         await withTimeout(writeFile(editorWorkspaceId, file.path, file.contents), 15000);

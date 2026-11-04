@@ -1,8 +1,10 @@
 import fs from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import path from 'node:path';
+import { Readable } from 'node:stream';
 import { Hono } from 'hono';
 import type { Workspace } from '../types.js';
-import { MAX_FILE_SIZE, DEFAULT_ROOT } from '../config.js';
+import { MAX_FILE_SIZE, MAX_PDF_SIZE, DEFAULT_ROOT } from '../config.js';
 import { createHttpError, handleError, readJson } from '../utils/error.js';
 import { resolveSafePath, normalizeWorkspacePath } from '../utils/path.js';
 import { requireWorkspace } from './workspaces.js';
@@ -19,6 +21,30 @@ const ASSET_CONTENT_TYPES: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml'
 };
+
+function parseByteRange(rangeHeader: string | undefined, size: number): { start: number; end: number } | null {
+  if (!rangeHeader) return null;
+  const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+  if (!match) return null;
+  const startText = match[1];
+  const endText = match[2];
+  if (!startText && !endText) return null;
+
+  let start: number;
+  let end: number;
+  if (!startText) {
+    const suffixLength = Number(endText);
+    if (!Number.isFinite(suffixLength) || suffixLength <= 0) return null;
+    start = Math.max(size - suffixLength, 0);
+    end = size - 1;
+  } else {
+    start = Number(startText);
+    end = endText ? Math.min(Number(endText), size - 1) : size - 1;
+    if (!Number.isFinite(start) || start < 0 || start > end || start >= size) return null;
+  }
+
+  return { start, end };
+}
 
 function mapFileEntry(entry: { name: string; isDirectory(): boolean }, normalizedBase: string) {
   const entryPath = normalizedBase ? `${normalizedBase}/${entry.name}` : entry.name;
@@ -118,6 +144,60 @@ export function createFileRouter(workspaces: Map<string, Workspace>) {
         headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
       }
       return c.body(data, 200, headers);
+    } catch (error) {
+      return handleError(c, error);
+    }
+  });
+
+  router.get('/pdf', async (c) => {
+    try {
+      const workspaceId = c.req.query('workspaceId');
+      if (!workspaceId) {
+        throw createHttpError('workspaceId is required', 400);
+      }
+      const requestedPath = c.req.query('path');
+      if (!requestedPath) {
+        throw createHttpError('path is required', 400);
+      }
+      const workspace = requireWorkspace(workspaces, workspaceId);
+      const target = await resolveSafePath(workspace.path, requestedPath);
+      const stats = await fs.stat(target).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') {
+          throw createHttpError('PDF not found', 404);
+        }
+        throw error;
+      });
+      if (!stats.isFile()) {
+        throw createHttpError('Path is not a file', 400);
+      }
+      if (path.extname(target).toLowerCase() !== '.pdf') {
+        throw createHttpError('Only PDF files are supported', 415);
+      }
+      if (stats.size > MAX_PDF_SIZE) {
+        throw createHttpError(`PDF too large. Maximum size is ${Math.round(MAX_PDF_SIZE / 1024 / 1024)}MB.`, 413);
+      }
+
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/pdf',
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'private, max-age=60',
+        'Content-Disposition': 'inline',
+        'X-Content-Type-Options': 'nosniff'
+      };
+      const rangeHeader = c.req.header('range');
+      const range = parseByteRange(rangeHeader, stats.size);
+      if (rangeHeader && !range) {
+        return c.body(null, 416, { 'Content-Range': `bytes */${stats.size}` });
+      }
+      if (range) {
+        headers['Content-Range'] = `bytes ${range.start}-${range.end}/${stats.size}`;
+        headers['Content-Length'] = String(range.end - range.start + 1);
+        const stream = createReadStream(target, { start: range.start, end: range.end });
+        return new Response(Readable.toWeb(stream) as ReadableStream, { status: 206, headers });
+      }
+      headers['Content-Length'] = String(stats.size);
+      const stream = createReadStream(target);
+      return new Response(Readable.toWeb(stream) as ReadableStream, { status: 200, headers });
     } catch (error) {
       return handleError(c, error);
     }

@@ -71,6 +71,7 @@ export function getLanguageFromPath(filePath: string): string {
     'sass': 'sass',
     'less': 'less',
     'md': 'markdown',
+    'pdf': 'pdf',
     'py': 'python',
     'rb': 'ruby',
     'go': 'go',
