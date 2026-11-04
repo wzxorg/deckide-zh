@@ -9,8 +9,8 @@ export interface ContextMenu {
 
 interface FileTreeContextMenuProps {
   contextMenu: ContextMenu;
-  onNewFile: (parentPath: string, depth: number) => void;
-  onNewFolder: (parentPath: string, depth: number) => void;
+  onNewFile: (parent: FileTreeNode | null) => void;
+  onNewFolder: (parent: FileTreeNode | null) => void;
   onDelete: (node: FileTreeNode) => void;
   onCopyAbsolutePath: (node: FileTreeNode) => void;
   onCopyRelativePath: (node: FileTreeNode) => void;
@@ -35,14 +35,14 @@ export function FileTreeContextMenu({
           <button
             type="button"
             className="block w-full px-3 py-1.5 text-[13px] text-left bg-transparent border-0 text-ink cursor-pointer hover:bg-list-hover"
-            onClick={() => onNewFile(contextMenu.node?.path || '', contextMenu.node ? 1 : 0)}
+            onClick={() => onNewFile(contextMenu.isRoot ? null : contextMenu.node)}
           >
             新建文件
           </button>
           <button
             type="button"
             className="block w-full px-3 py-1.5 text-[13px] text-left bg-transparent border-0 text-ink cursor-pointer hover:bg-list-hover"
-            onClick={() => onNewFolder(contextMenu.node?.path || '', contextMenu.node ? 1 : 0)}
+            onClick={() => onNewFolder(contextMenu.isRoot ? null : contextMenu.node)}
           >
             新建文件夹
           </button>

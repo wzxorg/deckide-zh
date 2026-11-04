@@ -148,17 +148,24 @@ export function FileTree({
     setContextMenu({ x, y, node, isRoot });
   }, []);
 
-  const handleNewFile = useCallback((parentPath: string, depth: number) => {
+  const startNewItem = useCallback((parent: FileTreeNode | null, type: 'file' | 'dir') => {
     setContextMenu(null);
-    setNewItemInput({ parentPath, type: 'file', depth });
+    const parentPath = parent?.path || '';
+    const depth = parentPath ? parentPath.split('/').filter(Boolean).length : 0;
+    setNewItemInput({ parentPath, type, depth });
     setInputValue('');
-  }, []);
+    if (parent && parent.type === 'dir' && !parent.expanded) {
+      onToggleDir(parent);
+    }
+  }, [onToggleDir]);
 
-  const handleNewFolder = useCallback((parentPath: string, depth: number) => {
-    setContextMenu(null);
-    setNewItemInput({ parentPath, type: 'dir', depth });
-    setInputValue('');
-  }, []);
+  const handleNewFile = useCallback((parent: FileTreeNode | null) => {
+    startNewItem(parent, 'file');
+  }, [startNewItem]);
+
+  const handleNewFolder = useCallback((parent: FileTreeNode | null) => {
+    startNewItem(parent, 'dir');
+  }, [startNewItem]);
 
   const handleDelete = useCallback((node: FileTreeNode) => {
     setContextMenu(null);
