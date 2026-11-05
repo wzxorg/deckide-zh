@@ -45,7 +45,7 @@ export const LANGUAGE_BY_EXTENSION: Record<string, string> = {
 };
 
 // Editor configuration
-export const EDITOR_FONT_FAMILY = '"JetBrains Mono", monospace';
+export const EDITOR_FONT_FAMILY = '"JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace';
 export const EDITOR_FONT_SIZE = 14;
 
 // Terminal configuration

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 /* Dark mode: data-theme="dark" attribute based */
@@ -36,8 +35,8 @@
   --color-git-conflicted:   #ff6b6b;
 
   /* Fonts */
-  --font-mono: "JetBrains Mono", monospace;
-  --font-ui:   "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  --font-ui:   "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
 }
 
 /* ── Dark theme overrides ── */
