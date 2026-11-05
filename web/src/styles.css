@@ -246,7 +246,7 @@
 }
 
 /* ── Main Content ── */
-.main {
+main.main {
   display: flex; flex-direction: column;
   min-height: 0; background: var(--color-bg);
 }
@@ -847,7 +847,7 @@
   }
   .activity-bar-top, .activity-bar-bottom { flex-direction: row; align-items: center; gap: 4px; }
   .activity-bar-bottom { margin-top: 0; margin-left: 0; }
-  .main { grid-row: 1; min-width: 0; overflow: hidden; }
+  main.main { grid-row: 1; min-width: 0; overflow: hidden; }
   .sidebar-toggle-btn { display: flex; align-items: center; justify-content: center; }
   .activity-bar-item { min-height: 44px; min-width: 44px; }
   .deck-tab { min-height: 40px; padding: 0 8px 0 14px; font-size: 13px; }
