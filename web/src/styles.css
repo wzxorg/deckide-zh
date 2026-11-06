@@ -581,10 +581,16 @@ main.main {
 .markdown-preview a:hover { text-decoration: underline; }
 .markdown-preview ul,
 .markdown-preview ol { margin: 0 0 1em; padding-left: 1.8em; }
+.markdown-preview ul { list-style-type: disc; }
+.markdown-preview ol { list-style-type: decimal; }
+.markdown-preview ul ul { list-style-type: circle; }
+.markdown-preview ul ul ul { list-style-type: square; }
+.markdown-preview ol ol { list-style-type: lower-alpha; }
+.markdown-preview ol ol ol { list-style-type: lower-roman; }
 .markdown-preview li { margin: 0.25em 0; }
 .markdown-preview li > ul,
 .markdown-preview li > ol { margin: 0.25em 0 0; }
-.markdown-preview .contains-task-list { padding-left: 1.2em; }
+.markdown-preview .contains-task-list { padding-left: 1.2em; list-style: none; }
 .markdown-preview .task-list-item { list-style: none; }
 .markdown-preview input[type="checkbox"] { margin: 0 0.45em 0 0; vertical-align: middle; }
 .markdown-preview blockquote {
