@@ -147,7 +147,6 @@ export async function createServer() {
     const serveIndex = serveStatic({ root: distDir, path: 'index.html' });
     app.use('/assets/*', serveAssets);
     app.use('/pdfjs/*', serveAssets);
-    app.use('/monaco/*', serveAssets);
     app.get('*', async (c, next) => {
       if (c.req.path.startsWith('/api')) return c.text('Not found', 404);
       return serveIndex(c, next);

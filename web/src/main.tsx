@@ -11,7 +11,7 @@ import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './styles.css';
 
-loader.config({ paths: { vs: '/monaco/vs' } });
+loader.config({ paths: { vs: '/assets/monaco/vs' } });
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

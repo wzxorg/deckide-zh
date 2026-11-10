@@ -8,4 +8,4 @@ data/
 Thumbs.db
 settings.json
 web/public/pdfjs/
-web/public/monaco/
+web/public/assets/monaco/

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = path.join(root, 'node_modules', 'monaco-editor', 'min', 'vs');
-const targetRoot = path.join(root, 'web', 'public', 'monaco');
+const targetRoot = path.join(root, 'web', 'public', 'assets', 'monaco');
 const target = path.join(targetRoot, 'vs');
 
 if (!fs.existsSync(source)) {
@@ -16,4 +16,4 @@ fs.rmSync(targetRoot, { recursive: true, force: true });
 fs.mkdirSync(targetRoot, { recursive: true });
 fs.cpSync(source, target, { recursive: true });
 
-console.log('[monaco] copied local editor assets into web/public/monaco/vs');
+console.log('[monaco] copied local editor assets into web/public/assets/monaco/vs');
