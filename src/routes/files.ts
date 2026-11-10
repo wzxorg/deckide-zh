@@ -67,7 +67,12 @@ export function createFileRouter(workspaces: Map<string, Workspace>) {
       const workspace = requireWorkspace(workspaces, workspaceId);
       const requestedPath = c.req.query('path') || '';
       const target = await resolveSafePath(workspace.path, requestedPath);
-      const stats = await fs.stat(target);
+      const stats = await fs.stat(target).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') {
+          throw createHttpError('Directory not found', 404);
+        }
+        throw error;
+      });
       if (!stats.isDirectory()) {
         throw createHttpError('Path is not a directory', 400);
       }

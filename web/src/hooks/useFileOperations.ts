@@ -11,6 +11,42 @@ interface UseFileOperationsProps {
   setStatusMessage: (message: string) => void;
 }
 
+function collectExpandedPaths(nodes: FileTreeNode[], paths = new Set<string>()): Set<string> {
+  for (const node of nodes) {
+    if (node.type !== 'dir' || !node.expanded) continue;
+    paths.add(node.path);
+    if (node.children) {
+      collectExpandedPaths(node.children, paths);
+    }
+  }
+  return paths;
+}
+
+async function hydrateExpandedNodes(
+  workspaceId: string,
+  nodes: FileTreeNode[],
+  expandedPaths: Set<string>
+): Promise<FileTreeNode[]> {
+  return Promise.all(
+    nodes.map(async (node) => {
+      if (node.type !== 'dir' || !expandedPaths.has(node.path)) {
+        return node;
+      }
+      try {
+        const entries = await listFiles(workspaceId, node.path);
+        return {
+          ...node,
+          expanded: true,
+          loading: false,
+          children: await hydrateExpandedNodes(workspaceId, toTreeNodes(entries), expandedPaths)
+        };
+      } catch {
+        return { ...node, expanded: false, loading: false, children: undefined };
+      }
+    })
+  );
+}
+
 export const useFileOperations = ({
   editorWorkspaceId,
   activeWorkspaceState,
@@ -21,16 +57,23 @@ export const useFileOperations = ({
 
   const handleRefreshTree = useCallback(() => {
     if (!editorWorkspaceId) return;
+    const expandedPaths = collectExpandedPaths(activeWorkspaceState.tree);
     updateWorkspaceState(editorWorkspaceId, (state) => ({
       ...state,
       treeLoading: true,
       treeError: null
     }));
-    withTimeout(listFiles(editorWorkspaceId, ''), 15000)
-      .then((entries) => {
+    withTimeout(
+      (async () => {
+        const entries = await listFiles(editorWorkspaceId, '');
+        return hydrateExpandedNodes(editorWorkspaceId, toTreeNodes(entries), expandedPaths);
+      })(),
+      30000
+    )
+      .then((tree) => {
         updateWorkspaceState(editorWorkspaceId, (state) => ({
           ...state,
-          tree: toTreeNodes(entries),
+          tree,
           treeLoading: false
         }));
       })
@@ -41,11 +84,11 @@ export const useFileOperations = ({
           treeError: getErrorMessage(error)
         }));
       });
-  }, [editorWorkspaceId, updateWorkspaceState]);
+  }, [activeWorkspaceState.tree, editorWorkspaceId, updateWorkspaceState]);
 
   const handleToggleDir = useCallback(
     (node: FileTreeNode) => {
-      if (!editorWorkspaceId || node.type !== 'dir') return;
+      if (!editorWorkspaceId || node.type !== 'dir' || node.loading) return;
       if (node.expanded) {
         updateWorkspaceState(editorWorkspaceId, (state) => ({
           ...state,
@@ -56,17 +99,8 @@ export const useFileOperations = ({
         }));
         return;
       }
-      if (node.children && node.children.length > 0) {
-        updateWorkspaceState(editorWorkspaceId, (state) => ({
-          ...state,
-          tree: updateTreeNode(state.tree, node.path, (item) => ({
-            ...item,
-            expanded: true
-          }))
-        }));
-        return;
-      }
 
+      const expandedPaths = collectExpandedPaths(node.children ?? []);
       updateWorkspaceState(editorWorkspaceId, (state) => ({
         ...state,
         tree: updateTreeNode(state.tree, node.path, (item) => ({
@@ -74,15 +108,21 @@ export const useFileOperations = ({
           loading: true
         }))
       }));
-      withTimeout(listFiles(editorWorkspaceId, node.path), 15000)
-        .then((entries) => {
+      withTimeout(
+        (async () => {
+          const entries = await listFiles(editorWorkspaceId, node.path);
+          return hydrateExpandedNodes(editorWorkspaceId, toTreeNodes(entries), expandedPaths);
+        })(),
+        30000
+      )
+        .then((children) => {
           updateWorkspaceState(editorWorkspaceId, (state) => ({
             ...state,
             tree: updateTreeNode(state.tree, node.path, (item) => ({
               ...item,
               expanded: true,
               loading: false,
-              children: toTreeNodes(entries)
+              children
             }))
           }));
         })
@@ -95,9 +135,10 @@ export const useFileOperations = ({
               loading: false
             }))
           }));
+          handleRefreshTree();
         });
     },
-    [editorWorkspaceId, updateWorkspaceState]
+    [editorWorkspaceId, handleRefreshTree, updateWorkspaceState]
   );
 
   const handleOpenFile = useCallback(
