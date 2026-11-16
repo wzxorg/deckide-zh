@@ -108,6 +108,7 @@ export function EditorPane({
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
   );
   const splitContainerRef = useRef<HTMLDivElement>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
 
   const isMarkdown = activeFile?.language === 'markdown';
   const isPdf = activeFile?.kind === 'pdf';
@@ -248,6 +249,34 @@ export function EditorPane({
     }
   };
 
+  useEffect(() => {
+    const list = tabListRef.current;
+    if (!list || !activeFileId) return;
+    const activeTab = list.querySelector<HTMLElement>(`[data-file-id="${CSS.escape(activeFileId)}"]`);
+    if (!activeTab) return;
+    const listRect = list.getBoundingClientRect();
+    const tabRect = activeTab.getBoundingClientRect();
+    const padding = 8;
+    if (tabRect.left < listRect.left + padding) {
+      list.scrollLeft -= listRect.left + padding - tabRect.left;
+    } else if (tabRect.right > listRect.right - padding) {
+      list.scrollLeft += tabRect.right - (listRect.right - padding);
+    }
+  }, [activeFileId, files.length]);
+
+  useEffect(() => {
+    const list = tabListRef.current;
+    if (!list) return;
+    const handleWheel = (event: WheelEvent) => {
+      if (list.scrollWidth <= list.clientWidth) return;
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      event.preventDefault();
+      list.scrollLeft += event.deltaY;
+    };
+    list.addEventListener('wheel', handleWheel, { passive: false });
+    return () => list.removeEventListener('wheel', handleWheel);
+  }, [files.length]);
+
   if (files.length === 0) {
     return (
       <div className="editor-container editor-empty">
@@ -271,7 +300,7 @@ export function EditorPane({
     <div className="editor-container">
       {/* Tab Bar */}
       <div className="editor-tabs">
-        <div className="editor-tabs-list">
+        <div className="editor-tabs-list" ref={tabListRef}>
           {files.map((file) => {
             const { icon, color } = getFileIcon(file.name);
             const isActive = file.id === activeFileId;
@@ -279,6 +308,7 @@ export function EditorPane({
             return (
               <div
                 key={file.id}
+                data-file-id={file.id}
                 className={clsx('editor-tab', isActive && 'active', file.dirty && 'dirty')}
                 onClick={() => onSelectFile(file.id)}
                 onMouseDown={(e) => handleTabMiddleClick(e, file.id)}
