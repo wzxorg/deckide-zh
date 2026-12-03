@@ -1,0 +1,21 @@
+/* Imported after the official viewer styles: they set `color-scheme: light dark`
+   on :root, which would flip native controls while the IDE stays light. */
+:root {
+  color-scheme: light !important;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark !important;
+}
+
+.pdf-viewer .pdfViewer {
+  --page-margin: 12px auto;
+  --page-border: 0;
+  --page-bg-color: #ffffff;
+  padding-bottom: 28px;
+}
+
+.pdf-viewer .pdfViewer .page {
+  border-radius: 2px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+}

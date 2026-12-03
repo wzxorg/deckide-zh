@@ -642,23 +642,38 @@ main.main {
 .pdf-page-indicator, .pdf-zoom-indicator {
   font-size: 12px; color: var(--color-ink-muted); font-family: var(--font-mono);
 }
-.pdf-page-indicator { min-width: 90px; text-align: center; }
+.pdf-page-indicator { text-align: center; white-space: nowrap; }
 .pdf-zoom-indicator { min-width: 44px; text-align: center; }
-.pdf-fit-width-active {
+.pdf-page-input {
+  width: 44px; padding: 3px 4px; text-align: center;
+  font-size: 12px; font-family: var(--font-mono); color: var(--color-ink);
+  background: var(--color-panel); border: 1px solid var(--color-border);
+  border-radius: 2px; outline: none;
+}
+.pdf-page-input:focus { border-color: var(--color-accent); }
+.pdf-page-input:disabled { opacity: 0.5; }
+.pdf-search { display: flex; align-items: center; gap: 4px; }
+.pdf-search-input {
+  width: 140px; padding: 3px 6px; font-size: 12px; font-family: var(--font-ui);
+  color: var(--color-ink); background: var(--color-panel);
+  border: 1px solid var(--color-border); border-radius: 2px; outline: none;
+}
+.pdf-search-input:focus { border-color: var(--color-accent); }
+.pdf-search-input:disabled { opacity: 0.5; }
+.pdf-search-count {
+  min-width: 46px; text-align: center;
+  font-size: 12px; color: var(--color-ink-muted); font-family: var(--font-mono);
+}
+.pdf-toggle-active {
   color: var(--color-accent);
   border-color: var(--color-border-active);
   background: var(--color-list-active);
 }
-.pdf-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; padding: 20px; }
-.pdf-pages {
-  display: flex; flex-direction: column; align-items: center;
-  gap: 20px; width: max-content; margin: 0 auto;
+.pdf-viewer-body { position: relative; flex: 1; min-height: 0; }
+.pdf-scroll {
+  position: absolute; inset: 0; overflow: auto;
+  background: var(--color-bg-soft);
 }
-.pdf-page {
-  position: relative; overflow: hidden; background: #fff;
-  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.3); border-radius: 2px;
-}
-.pdf-page canvas { display: block; width: 100%; height: 100%; }
 .pdf-state {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   padding: 24px; text-align: center; font-size: 13px;
