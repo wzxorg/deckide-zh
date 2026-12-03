@@ -70,6 +70,7 @@ interface WorkspaceEditorProps {
   onCloseFile: (fileId: string) => void;
   onChangeFile: (fileId: string, contents: string) => void;
   onSaveFile: (fileId: string) => void;
+  onReloadFile: (fileId: string) => void;
 }
 
 export function WorkspaceEditor({
@@ -107,7 +108,8 @@ export function WorkspaceEditor({
   onSelectFile,
   onCloseFile,
   onChangeFile,
-  onSaveFile
+  onSaveFile,
+  onReloadFile
 }: WorkspaceEditorProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -385,6 +387,7 @@ export function WorkspaceEditor({
               onCloseFile={onCloseFile}
               onChangeFile={onChangeFile}
               onSaveFile={onSaveFile}
+              onReloadFile={onReloadFile}
               savingFileId={savingFileId}
               theme={theme}
               workspaceId={editorWorkspaceId}

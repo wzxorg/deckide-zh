@@ -257,6 +257,27 @@ export const useFileOperations = ({
     [editorWorkspaceId, activeWorkspaceState.files, updateWorkspaceState, setStatusMessage]
   );
 
+  const handleReloadFile = useCallback(
+    async (fileId: string) => {
+      if (!editorWorkspaceId) return;
+      const file = activeWorkspaceState.files.find((item) => item.id === fileId);
+      if (!file || file.kind === 'pdf') return;
+      try {
+        const data = await withTimeout(readFile(editorWorkspaceId, file.path), 15000);
+        updateWorkspaceState(editorWorkspaceId, (state) => ({
+          ...state,
+          files: state.files.map((item) =>
+            item.id === fileId ? { ...item, contents: data.contents, dirty: false } : item
+          )
+        }));
+        setStatusMessage('已重新加载文件。');
+      } catch (error: unknown) {
+        setStatusMessage(`重新加载失败: ${getErrorMessage(error)}`);
+      }
+    },
+    [activeWorkspaceState.files, editorWorkspaceId, setStatusMessage, updateWorkspaceState]
+  );
+
   const handleCloseFile = useCallback(
     (fileId: string) => {
       if (!editorWorkspaceId) return;
@@ -400,6 +421,7 @@ export const useFileOperations = ({
     handleOpenFile,
     handleFileChange,
     handleSaveFile,
+    handleReloadFile,
     handleCloseFile,
     handleCreateFile,
     handleCreateDirectory,

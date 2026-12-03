@@ -122,6 +122,7 @@ export default function App() {
     handleOpenFile,
     handleFileChange,
     handleSaveFile,
+    handleReloadFile,
     handleCloseFile,
     handleCreateFile,
     handleCreateDirectory,
@@ -527,6 +528,7 @@ export default function App() {
           onCloseFile={handleCloseFile}
           onChangeFile={handleFileChange}
           onSaveFile={handleSaveFile}
+          onReloadFile={handleReloadFile}
         />
       )}
     </div>

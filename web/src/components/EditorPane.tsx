@@ -21,6 +21,7 @@ interface EditorPaneProps {
   onCloseFile: (fileId: string) => void;
   onChangeFile: (fileId: string, contents: string) => void;
   onSaveFile?: (fileId: string) => void;
+  onReloadFile?: (fileId: string) => void;
   savingFileId: string | null;
   theme: 'light' | 'dark';
   workspaceId: string | null;
@@ -90,6 +91,7 @@ export function EditorPane({
   onCloseFile,
   onChangeFile,
   onSaveFile,
+  onReloadFile,
   savingFileId,
   theme,
   workspaceId
@@ -237,6 +239,17 @@ export function EditorPane({
     setPendingCloseFileId(null);
   }, []);
 
+  const handleReloadActiveFile = useCallback(() => {
+    if (!activeFile || !onReloadFile || activeFile.kind === 'pdf') return;
+    if (
+      activeFile.dirty &&
+      !window.confirm(`文件「${activeFile.name}」有未保存的修改，重新加载会丢弃这些修改，是否继续？`)
+    ) {
+      return;
+    }
+    onReloadFile(activeFile.id);
+  }, [activeFile, onReloadFile]);
+
   const handleCloseTab = (e: React.MouseEvent, fileId: string) => {
     e.stopPropagation();
     requestCloseFile(fileId);
@@ -356,6 +369,20 @@ export function EditorPane({
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
               <path d="M8 3v5h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
+        {activeFile && activeFile.kind !== 'pdf' && onReloadFile && (
+          <button
+            type="button"
+            className="editor-preview-btn editor-reload-btn"
+            onClick={handleReloadActiveFile}
+            disabled={savingFileId === activeFile.id}
+            title="重新加载文件"
+            aria-label="重新加载文件"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 10-2.35 5.65M20 5v6h-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         )}
