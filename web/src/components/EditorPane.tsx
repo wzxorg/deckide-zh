@@ -344,6 +344,21 @@ export function EditorPane({
             );
           })}
         </div>
+        {activeFile && activeFile.kind !== 'pdf' && onSaveFile && (
+          <button
+            type="button"
+            className="editor-preview-btn editor-save-btn"
+            onClick={() => onSaveFile(activeFile.id)}
+            disabled={!activeFile.dirty || savingFileId === activeFile.id}
+            title="保存"
+            aria-label="保存"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M8 3v5h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
         {isMarkdown && activeFile && (
           <div className="editor-preview-actions">
             <button

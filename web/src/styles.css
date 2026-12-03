@@ -256,6 +256,7 @@ main.main {
   position: fixed; inset: 0;
   background: var(--color-bg);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 35px minmax(0, 1fr);
   z-index: 30;
 }
@@ -553,6 +554,10 @@ main.main {
 .editor-preview-btn svg { width: 16px; height: 16px; }
 .editor-preview-btn:hover { background: var(--color-list-hover); color: var(--color-ink); }
 .editor-preview-btn.active { background: var(--color-list-active); color: var(--color-accent); }
+.editor-preview-btn:disabled { opacity: 0.4; cursor: default; }
+.editor-preview-btn:disabled:hover { background: transparent; }
+.editor-save-btn:not(:disabled) { color: var(--color-accent); }
+.editor-save-btn { flex-shrink: 0; }
 
 .markdown-preview {
   max-width: 880px; margin: 0 auto;
@@ -961,7 +966,8 @@ main.main {
   }
   /* Workspace editor: drawer layout */
   .workspace-editor-grid {
-    grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); position: relative;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); position: relative;
+    min-width: 0;
   }
   .workspace-editor-grid > .activity-bar {
     position: absolute; left: 0; top: 0; bottom: 0; width: 48px; z-index: 101;
