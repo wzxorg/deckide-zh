@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { EditorFile, FileTreeNode, WorkspaceState } from '../types';
 import { listFiles, readFile, writeFile, createFile, deleteFile, createDirectory, deleteDirectory } from '../api';
-import { getErrorMessage, getLanguageFromPath, toTreeNodes, SAVED_MESSAGE, withTimeout, addTreeNode, removeTreeNode, updateTreeNode } from '../utils';
+import { getErrorMessage, getLanguageFromPath, isImagePath, toTreeNodes, SAVED_MESSAGE, withTimeout, addTreeNode, removeTreeNode, updateTreeNode } from '../utils';
 import { createId } from '../utils/idUtils';
 
 interface UseFileOperationsProps {
@@ -157,20 +157,21 @@ export const useFileOperations = ({
 
       const fileId = createId();
       const isPdf = entry.path.toLowerCase().endsWith('.pdf');
+      const isImage = isImagePath(entry.path);
 
-      if (isPdf) {
-        const pdfFile: EditorFile = {
+      if (isPdf || isImage) {
+        const previewFile: EditorFile = {
           id: fileId,
           name: entry.name,
           path: entry.path,
-          language: 'pdf',
+          language: isPdf ? 'pdf' : 'image',
           contents: '',
           dirty: false,
-          kind: 'pdf'
+          kind: isPdf ? 'pdf' : 'image'
         };
         updateWorkspaceState(editorWorkspaceId, (state) => ({
           ...state,
-          files: [...state.files, pdfFile],
+          files: [...state.files, previewFile],
           activeFileId: fileId
         }));
         return;
@@ -235,7 +236,7 @@ export const useFileOperations = ({
     async (fileId: string) => {
       if (!editorWorkspaceId) return;
       const file = activeWorkspaceState.files.find((item) => item.id === fileId);
-      if (!file || file.kind === 'pdf') return;
+      if (!file || file.kind !== 'text') return;
       setSavingFileId(fileId);
       try {
         await withTimeout(writeFile(editorWorkspaceId, file.path, file.contents), 15000);
@@ -261,7 +262,7 @@ export const useFileOperations = ({
     async (fileId: string) => {
       if (!editorWorkspaceId) return;
       const file = activeWorkspaceState.files.find((item) => item.id === fileId);
-      if (!file || file.kind === 'pdf') return;
+      if (!file || file.kind !== 'text') return;
       try {
         const data = await withTimeout(readFile(editorWorkspaceId, file.path), 15000);
         updateWorkspaceState(editorWorkspaceId, (state) => ({

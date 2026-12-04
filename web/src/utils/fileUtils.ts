@@ -25,6 +25,31 @@ export function getLanguageFromPath(filePath: string): string {
   return sharedGetLanguageFromPath(filePath);
 }
 
+const IMAGE_EXTENSIONS = new Set([
+  'png',
+  'apng',
+  'jpg',
+  'jpeg',
+  'jpe',
+  'jfif',
+  'gif',
+  'webp',
+  'avif',
+  'bmp',
+  'ico',
+  'svg',
+  'tif',
+  'tiff',
+  'heic',
+  'heif',
+  'jxl'
+]);
+
+export function isImagePath(filePath: string): boolean {
+  const ext = filePath.split('.').pop()?.toLowerCase() ?? '';
+  return IMAGE_EXTENSIONS.has(ext);
+}
+
 /**
  * Adds a new node into the tree under the given parent path.
  * If parentPath is empty the node is inserted at root level.

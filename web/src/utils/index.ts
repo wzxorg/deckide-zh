@@ -6,7 +6,7 @@
 export { createEmptyWorkspaceState, createEmptyDeckState } from './stateUtils';
 
 // File utilities
-export { toTreeNodes, getLanguageFromPath, updateTreeNode, addTreeNode, removeTreeNode } from './fileUtils';
+export { toTreeNodes, getLanguageFromPath, isImagePath, updateTreeNode, addTreeNode, removeTreeNode } from './fileUtils';
 
 // Path utilities
 export { normalizeWorkspacePath, getPathSeparator, joinPath, getParentPath } from './pathUtils';

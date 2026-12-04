@@ -34,7 +34,7 @@ export interface FileTreeNode extends FileSystemEntry {
 }
 
 // Editor file representation
-export type EditorFileKind = 'text' | 'pdf';
+export type EditorFileKind = 'text' | 'pdf' | 'image';
 
 export interface EditorFile {
   id: string;

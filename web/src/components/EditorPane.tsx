@@ -12,6 +12,10 @@ const PdfPreview = lazy(() =>
   import('./PdfPreview').then((module) => ({ default: module.PdfPreview }))
 );
 
+const ImagePreview = lazy(() =>
+  import('./ImagePreview').then((module) => ({ default: module.ImagePreview }))
+);
+
 type EditorViewMode = 'edit' | 'preview' | 'split';
 
 interface EditorPaneProps {
@@ -45,6 +49,23 @@ function getFileIcon(filename: string): { icon: string; color: string } {
     scss: { icon: 'S', color: '#cc6699' },
     md: { icon: 'M↓', color: '#083fa1' },
     pdf: { icon: 'PDF', color: '#d32f2f' },
+    png: { icon: 'IMG', color: '#26a69a' },
+    apng: { icon: 'IMG', color: '#26a69a' },
+    jpg: { icon: 'IMG', color: '#26a69a' },
+    jpeg: { icon: 'IMG', color: '#26a69a' },
+    jpe: { icon: 'IMG', color: '#26a69a' },
+    jfif: { icon: 'IMG', color: '#26a69a' },
+    gif: { icon: 'IMG', color: '#26a69a' },
+    webp: { icon: 'IMG', color: '#26a69a' },
+    avif: { icon: 'IMG', color: '#26a69a' },
+    bmp: { icon: 'IMG', color: '#26a69a' },
+    ico: { icon: 'IMG', color: '#26a69a' },
+    svg: { icon: 'IMG', color: '#26a69a' },
+    tif: { icon: 'IMG', color: '#26a69a' },
+    tiff: { icon: 'IMG', color: '#26a69a' },
+    heic: { icon: 'IMG', color: '#26a69a' },
+    heif: { icon: 'IMG', color: '#26a69a' },
+    jxl: { icon: 'IMG', color: '#26a69a' },
     py: { icon: 'PY', color: '#3776ab' },
     go: { icon: 'GO', color: '#00add8' },
     rs: { icon: 'RS', color: '#dea584' },
@@ -72,6 +93,7 @@ function getLanguageDisplay(language: string): string {
     scss: 'SCSS',
     markdown: 'Markdown',
     pdf: 'PDF',
+    image: 'Image',
     python: 'Python',
     go: 'Go',
     rust: 'Rust',
@@ -114,6 +136,7 @@ export function EditorPane({
 
   const isMarkdown = activeFile?.language === 'markdown';
   const isPdf = activeFile?.kind === 'pdf';
+  const isImage = activeFile?.kind === 'image';
   const requestedMode = previewState.fileId === activeFileId ? previewState.mode : 'edit';
   const viewMode: EditorViewMode = isMarkdown
     ? isNarrow && requestedMode === 'split'
@@ -133,7 +156,7 @@ export function EditorPane({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (!activeFileId || isPdf) return;
+      if (!activeFileId || isPdf || isImage) return;
       const isSave =
         (event.ctrlKey || event.metaKey) &&
         event.key.toLowerCase() === 's';
@@ -143,7 +166,7 @@ export function EditorPane({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeFileId, isPdf, onSaveFile]);
+  }, [activeFileId, isPdf, isImage, onSaveFile]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 720px)');
@@ -240,7 +263,7 @@ export function EditorPane({
   }, []);
 
   const handleReloadActiveFile = useCallback(() => {
-    if (!activeFile || !onReloadFile || activeFile.kind === 'pdf') return;
+    if (!activeFile || !onReloadFile || activeFile.kind !== 'text') return;
     if (
       activeFile.dirty &&
       !window.confirm(`文件「${activeFile.name}」有未保存的修改，重新加载会丢弃这些修改，是否继续？`)
@@ -357,7 +380,7 @@ export function EditorPane({
             );
           })}
         </div>
-        {activeFile && activeFile.kind !== 'pdf' && onSaveFile && (
+        {activeFile && activeFile.kind === 'text' && onSaveFile && (
           <button
             type="button"
             className="editor-preview-btn editor-save-btn"
@@ -372,7 +395,7 @@ export function EditorPane({
             </svg>
           </button>
         )}
-        {activeFile && activeFile.kind !== 'pdf' && onReloadFile && (
+        {activeFile && activeFile.kind === 'text' && onReloadFile && (
           <button
             type="button"
             className="editor-preview-btn editor-reload-btn"
@@ -431,6 +454,10 @@ export function EditorPane({
           isPdf ? (
             <Suspense fallback={<div className="pdf-state">正在加载 PDF 预览…</div>}>
               <PdfPreview workspaceId={workspaceId} filePath={activeFile.path} />
+            </Suspense>
+          ) : isImage ? (
+            <Suspense fallback={<div className="image-preview-loading">正在加载图片…</div>}>
+              <ImagePreview workspaceId={workspaceId} filePath={activeFile.path} />
             </Suspense>
           ) : (
           <div
@@ -517,6 +544,8 @@ export function EditorPane({
           <div className="editor-statusbar-right">
             {isPdf ? (
               <span className="editor-status-item">PDF</span>
+            ) : isImage ? (
+              <span className="editor-status-item">Image</span>
             ) : (
               <>
                 <span className="editor-status-item">
