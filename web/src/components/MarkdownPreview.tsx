@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { resolveMarkdownImageUrl } from '../utils/markdownUtils';
+import { rehypeHtmlTables } from '../utils/rehypeHtmlTables';
 
 interface MarkdownPreviewProps {
   content: string;
@@ -20,6 +21,7 @@ export const MarkdownPreview = memo(function MarkdownPreview({ content, workspac
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[
+          rehypeHtmlTables,
           [rehypeKatex, { throwOnError: false, strict: 'ignore', errorColor: '#f14c4c' }]
         ]}
         components={{
