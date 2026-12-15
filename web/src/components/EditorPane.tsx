@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import type { EditorFile } from '../types';
 import { EDITOR_FONT_FAMILY, EDITOR_FONT_SIZE } from '../constants';
+import { isCsvPath } from '../utils';
 
 const MarkdownPreview = lazy(() =>
   import('./MarkdownPreview').then((module) => ({ default: module.MarkdownPreview }))
@@ -14,6 +15,10 @@ const PdfPreview = lazy(() =>
 
 const ImagePreview = lazy(() =>
   import('./ImagePreview').then((module) => ({ default: module.ImagePreview }))
+);
+
+const CsvPreview = lazy(() =>
+  import('./CsvPreview').then((module) => ({ default: module.CsvPreview }))
 );
 
 type EditorViewMode = 'edit' | 'preview' | 'split';
@@ -66,6 +71,8 @@ function getFileIcon(filename: string): { icon: string; color: string } {
     heic: { icon: 'IMG', color: '#26a69a' },
     heif: { icon: 'IMG', color: '#26a69a' },
     jxl: { icon: 'IMG', color: '#26a69a' },
+    csv: { icon: 'CSV', color: '#217346' },
+    tsv: { icon: 'TSV', color: '#217346' },
     py: { icon: 'PY', color: '#3776ab' },
     go: { icon: 'GO', color: '#00add8' },
     rs: { icon: 'RS', color: '#dea584' },
@@ -135,10 +142,12 @@ export function EditorPane({
   const tabListRef = useRef<HTMLDivElement>(null);
 
   const isMarkdown = activeFile?.language === 'markdown';
+  const isCsv = Boolean(activeFile && isCsvPath(activeFile.path));
+  const isPreviewable = isMarkdown || isCsv;
   const isPdf = activeFile?.kind === 'pdf';
   const isImage = activeFile?.kind === 'image';
   const requestedMode = previewState.fileId === activeFileId ? previewState.mode : 'edit';
-  const viewMode: EditorViewMode = isMarkdown
+  const viewMode: EditorViewMode = isPreviewable
     ? isNarrow && requestedMode === 'split'
       ? 'preview'
       : requestedMode
@@ -177,7 +186,7 @@ export function EditorPane({
   }, []);
 
   useEffect(() => {
-    if (!isMarkdown) return;
+    if (!isPreviewable) return;
     const handleTogglePreview = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.key.toLowerCase() !== 'v') {
         return;
@@ -191,7 +200,7 @@ export function EditorPane({
     };
     window.addEventListener('keydown', handleTogglePreview, true);
     return () => window.removeEventListener('keydown', handleTogglePreview, true);
-  }, [activeFileId, isMarkdown]);
+  }, [activeFileId, isPreviewable]);
 
   useEffect(() => {
     if (viewMode !== 'preview') {
@@ -409,7 +418,7 @@ export function EditorPane({
             </svg>
           </button>
         )}
-        {isMarkdown && activeFile && (
+        {isPreviewable && activeFile && (
           <div className="editor-preview-actions">
             <button
               type="button"
@@ -511,11 +520,19 @@ export function EditorPane({
                 )}
                 <div className="markdown-preview-pane">
                   <Suspense fallback={<div className="markdown-preview-loading">加载预览...</div>}>
-                    <MarkdownPreview
-                      content={activeFile.contents}
-                      workspaceId={workspaceId}
-                      filePath={activeFile.path}
-                    />
+                    {isCsv ? (
+                      <CsvPreview
+                        key={activeFile.id}
+                        content={activeFile.contents}
+                        filePath={activeFile.path}
+                      />
+                    ) : (
+                      <MarkdownPreview
+                        content={activeFile.contents}
+                        workspaceId={workspaceId}
+                        filePath={activeFile.path}
+                      />
+                    )}
                   </Suspense>
                 </div>
               </>

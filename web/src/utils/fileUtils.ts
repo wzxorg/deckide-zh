@@ -50,6 +50,13 @@ export function isImagePath(filePath: string): boolean {
   return IMAGE_EXTENSIONS.has(ext);
 }
 
+const CSV_EXTENSIONS = new Set(['csv', 'tsv']);
+
+export function isCsvPath(filePath: string): boolean {
+  const ext = filePath.split('.').pop()?.toLowerCase() ?? '';
+  return CSV_EXTENSIONS.has(ext);
+}
+
 /**
  * Adds a new node into the tree under the given parent path.
  * If parentPath is empty the node is inserted at root level.
