@@ -408,6 +408,7 @@ export function WorkspaceEditor({
           {isWebPanelMounted && (
             <div className={clsx('webview-host', !isWebPanelVisible && 'webview-host-hidden')}>
               <WebViewPanel
+                cwd={activeWorkspace?.path ?? ''}
                 instances={webViewInstances}
                 activeId={activeWebViewId}
                 mode={effectiveWebViewMode}

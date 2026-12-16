@@ -4,6 +4,7 @@ import type { WebViewInstance, WebViewMode } from '../types';
 import { getClaudeUiUrl } from '../utils/webviewUtils';
 
 interface WebViewPanelProps {
+  cwd: string;
   instances: WebViewInstance[];
   activeId: string | null;
   mode: WebViewMode;
@@ -45,6 +46,7 @@ function WebViewFrame({ url, name }: { url: string; name: string }) {
 }
 
 export const WebViewPanel = memo(function WebViewPanel({
+  cwd,
   instances,
   activeId,
   mode,
@@ -59,7 +61,7 @@ export const WebViewPanel = memo(function WebViewPanel({
   const [draftName, setDraftName] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRenameRef = useRef(false);
-  const url = getClaudeUiUrl();
+  const url = getClaudeUiUrl(cwd);
   const activeInstance = instances.find((instance) => instance.id === activeId) ?? instances[0] ?? null;
 
   useEffect(() => {
