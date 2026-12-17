@@ -2,11 +2,11 @@
 
 可并行管理多个终端的轻量级 Web IDE。针对持久运行 AI 代理（Claude Code、Codex CLI 等）进行了优化。
 
-> **项目渊源**：本项目源自 [tako0614/ide](https://github.com/tako0614/ide)（Deck IDE，作者 [tako0614](https://github.com/tako0614)，MIT 许可）。原项目界面为日语；本仓库（`wzxorg/deckide-zh`）基于上游 `v3.5.33` 进行二次开源，在保留原有架构与核心功能的基础上完成了简体中文化、缺陷修复与一批功能增强；其中 **Claude UI 嵌入**、Markdown/PDF/图片/CSV 预览等均为本仓库新增，上游原版不包含，增量部分同样以 MIT 许可发布。
+> **项目渊源**：本项目源自 [tako0614/ide](https://github.com/tako0614/ide)（Deck IDE，作者 [tako0614](https://github.com/tako0614)，MIT 许可）。原项目界面为日语；本仓库（`wzxorg/deckide-zh`）基于上游 `v3.5.33` 进行二次开源，在保留原有架构与核心功能的基础上完成了简体中文化、缺陷修复与一批功能增强；其中 **Claude UI 嵌入**（配套的 Claude WebUI 由本仓库维护者 wzx000000 开发）、Markdown/PDF/图片/CSV 预览等均为本仓库新增，上游原版不包含，增量部分同样以 MIT 许可发布。
 
 ## 项目渊源
 
-Deck IDE 由 [tako0614](https://github.com/tako0614) 创建，是一个可在浏览器中并行管理多个终端、面向 Claude Code / Codex CLI 等持久运行 AI 代理的轻量级 Web IDE，采用 MIT 许可证开源。
+上游原版 Deck IDE 由 [tako0614](https://github.com/tako0614) 创建，是一个可在浏览器中并行管理多个终端、可通过终端持久运行 Claude Code / Codex CLI 等 AI 代理的轻量级 Web IDE，采用 MIT 许可证开源。上游原版没有内置 Claude UI（Claude WebUI 及其嵌入界面均为本仓库新增，并非上游作者的作品）。
 
 本仓库是基于上游 `v3.5.33` 的二次开源版本，主要面向中文用户与局域网部署场景：
 
@@ -15,18 +15,18 @@ Deck IDE 由 [tako0614](https://github.com/tako0614) 创建，是一个可在浏
 - 针对实际使用中的问题补充了 Markdown、PDF、图片、CSV 预览以及编辑器、移动端、认证等体验改进；
 - 将 Monaco、字体、pdf.js 等外部资源改为本地托管，减少对公网 CDN 的依赖。
 
-需要特别说明的是：**Claude UI 嵌入**（`WebViewPanel` 多实例 iframe）以及 Markdown/PDF/图片/CSV 预览等能力均由本仓库自行添加，上游 Deck IDE 原版并不包含；上游原有能力主要是多终端、终端组、Monaco 编辑器、Git 集成、Basic 认证等。
+需要特别说明的是：**Claude UI 嵌入**（`WebViewPanel` 多实例 iframe）以及 Markdown/PDF/图片/CSV 预览等能力均由本仓库自行添加，上游 Deck IDE 原版并不包含；其中配套的 Claude WebUI 服务由本仓库维护者 wzx000000 独立开发，并非上游或第三方项目。上游原有能力主要是多终端、终端组、Monaco 编辑器、Git 集成、Basic 认证等。
 
 本仓库并非上游官方发行版，而是在上游基础上独立演进的社区二次开发版本。上游的版权与 MIT 许可声明完整保留在 [LICENSE](./LICENSE) 中。
 
-本仓库是 DeckPilot 体系中的 IDE 核心组件：配套的 Claude WebUI 位于 [`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui)，把两者编排成一个远程办公服务的总部署入口位于 [`wzxorg/deckpilot`](https://github.com/wzxorg/deckpilot)。
+本仓库是 DeckPilot 体系中的 IDE 核心组件：配套的 Claude WebUI 位于 [`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui)（由本仓库维护者 wzx000000 开发），把两者编排成一个远程办公服务的总部署入口位于 [`wzxorg/deckpilot`](https://github.com/wzxorg/deckpilot)。
 
 ## 相关仓库
 
 | 仓库 | 说明 |
 |------|------|
 | [`wzxorg/deckide-zh`](https://github.com/wzxorg/deckide-zh) | 本仓库，Deck IDE 中文增强版 |
-| [`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui) | Claude WebUI，本地 `claude` CLI 的 Web 界面与服务 |
+| [`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui) | Claude WebUI，由本仓库维护者 wzx000000 开发的本地 `claude` CLI Web 界面与服务 |
 | [`wzxorg/deckpilot`](https://github.com/wzxorg/deckpilot) | DeckPilot，一体化部署仓库，把 IDE 与 Claude WebUI 编排成一个远程办公服务 |
 
 ## 本仓库的边际贡献
@@ -65,7 +65,8 @@ Deck IDE 由 [tako0614](https://github.com/tako0614) 创建，是一个可在浏
 
 ### Claude UI 嵌入（本仓库新增，上游原版不包含）
 
-- 在同一主机 8880 端口嵌入 Claude WebUI（[`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui)），支持多实例标签、独占/分屏、隐藏后台继续运行、重命名与状态持久化
+- 配套的 Claude WebUI（[`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui)）由本仓库维护者 wzx000000 独立开发
+- 在同一主机 8880 端口嵌入该 Claude WebUI，支持多实例标签、独占/分屏、隐藏后台继续运行、重命名与状态持久化
 - 嵌入地址自动附带当前工作区路径 `cwd` 参数
 
 ## 特性
@@ -83,7 +84,7 @@ Deck IDE 由 [tako0614](https://github.com/tako0614) 创建，是一个可在浏
 - **PDF 预览** — 基于官方 PDF.js viewer，支持文本选择、链接、搜索、翻页、缩放、适应宽度/整页、旋转、下载与 Range 读取（本仓库新增）
 - **图片预览** — PNG/JPEG/GIF/WebP/AVIF/BMP/ICO/SVG 等图片只读预览（本仓库新增）
 - **CSV/TSV 预览** — 虚拟滚动只读表格，自动识别分隔符，大文件分片解析（本仓库新增）
-- **Claude UI 嵌入** — 在同一主机的 8880 端口嵌入 Claude UI，支持多实例标签、独占/分屏视图，隐藏后继续在后台运行，并自动传递当前工作区 `cwd`（本仓库新增，上游原版不包含）
+- **Claude UI 嵌入** — 在同一主机的 8880 端口嵌入 Claude UI，支持多实例标签、独占/分屏视图，隐藏后继续在后台运行，并自动传递当前工作区 `cwd`（本仓库新增，上游原版不包含；配套 Claude WebUI 由 wzx000000 开发）
 - **Basic 认证** — 可通过 CLI 或浏览器设置页面启用认证（本仓库增强：修改即时生效、静态页面保护）
 - **CLI 工具** — 通过 `deckide` 命令后台启动、停止和管理配置
 - **移动端支持** — 触摸操作、滑动切换终端组、响应式布局（本仓库增强：布局与保存按钮修复等）
@@ -330,4 +331,4 @@ MIT。原始项目版权归 [tako0614](https://github.com/tako0614) 所有，原
 ## 作者与致谢
 
 - 原作者：[tako0614](https://github.com/tako0614) — 创建了 Deck IDE
-- 本仓库二次开发与维护：wzx000000（[wzx000000@outlook.com](mailto:wzx000000@outlook.com)）
+- 本仓库二次开发与维护：wzx000000（[wzx000000@outlook.com](mailto:wzx000000@outlook.com)）— 本仓库增量功能及配套 Claude WebUI（[`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui)）的作者
