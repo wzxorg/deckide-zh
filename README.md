@@ -2,11 +2,11 @@
 
 可并行管理多个终端的轻量级 Web IDE。针对持久运行 AI 代理（Claude Code、Codex CLI 等）进行了优化。
 
-> **项目渊源**：本项目源自 [tako0614/ide](https://github.com/tako0614/ide)（Deck IDE，作者 [tako0614](https://github.com/tako0614)，MIT 许可）。原项目界面为日语；本仓库（`wzxorg/deckide-zh`）基于上游 `v3.5.33` 进行二次开源，在保留原有架构与核心功能的基础上完成了简体中文化、缺陷修复与一批功能增强；其中 **Claude UI 嵌入**（配套的 Claude WebUI 由本仓库维护者 wzx000000 开发）、Markdown/PDF/图片/CSV 预览等均为本仓库新增，上游原版不包含，增量部分同样以 MIT 许可发布。
+> **项目渊源**：本项目源自 [tako0614/ide](https://github.com/tako0614/ide)（Deck IDE，作者 [tako0614](https://github.com/tako0614)，MIT 许可）。原项目界面为日语；本仓库（`wzxorg/deckide-zh`）基于上游 `v3.5.33` 进行二次开发，在保留原有架构与核心功能的基础上完成了简体中文化、缺陷修复与一批功能增强；其中 **Claude Code UI 嵌入**（配套的 Claude Code WebUI 由本仓库维护者 wzx000000 开发）、Markdown/PDF/图片/CSV 预览等均为本仓库新增，增量部分同样以 MIT 许可发布。
 
-## 项目渊源
+## 项目简介
 
-上游原版 Deck IDE 由 [tako0614](https://github.com/tako0614) 创建，是一个可在浏览器中并行管理多个终端、可通过终端持久运行 Claude Code / Codex CLI 等 AI 代理的轻量级 Web IDE，采用 MIT 许可证开源。上游原版没有内置 Claude UI（Claude WebUI 及其嵌入界面均为本仓库新增，并非上游作者的作品）。
+上游原版 Deck IDE 由 [tako0614](https://github.com/tako0614) 创建，是一个可在浏览器中并行管理多个终端的轻量级 Web IDE，采用 MIT 许可证开源。
 
 本仓库是基于上游 `v3.5.33` 的二次开源版本，主要面向中文用户与局域网部署场景：
 
@@ -14,8 +14,7 @@
 - 进行完整的简体中文化与文档翻译；
 - 针对实际使用中的问题补充了 Markdown、PDF、图片、CSV 预览以及编辑器、移动端、认证等体验改进；
 - 将 Monaco、字体、pdf.js 等外部资源改为本地托管，减少对公网 CDN 的依赖。
-
-需要特别说明的是：**Claude UI 嵌入**（`WebViewPanel` 多实例 iframe）以及 Markdown/PDF/图片/CSV 预览等能力均由本仓库自行添加，上游 Deck IDE 原版并不包含；其中配套的 Claude WebUI 服务由本仓库维护者 wzx000000 独立开发，并非上游或第三方项目。上游原有能力主要是多终端、终端组、Monaco 编辑器、Git 集成、Basic 认证等。
+- 嵌入本仓库维护者 wzx000000 自行开发的 Claude Code Web UI，具体特性详见仓库 [`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui)。
 
 本仓库并非上游官方发行版，而是在上游基础上独立演进的社区二次开发版本。上游的版权与 MIT 许可声明完整保留在 [LICENSE](./LICENSE) 中。
 
