@@ -1,6 +1,70 @@
-# Deck IDE
+# Deck IDE 中文增强版
 
 可并行管理多个终端的轻量级 Web IDE。针对持久运行 AI 代理（Claude Code、Codex CLI 等）进行了优化。
+
+> **项目渊源**：本项目源自 [tako0614/ide](https://github.com/tako0614/ide)（Deck IDE，作者 [tako0614](https://github.com/tako0614)，MIT 许可）。原项目界面为日语；本仓库（`wzxorg/deckide-zh`）基于上游 `v3.5.33` 进行二次开源，在保留原有架构与核心功能的基础上完成了简体中文化、缺陷修复与一批功能增强，增量部分同样以 MIT 许可发布。
+
+## 项目渊源
+
+Deck IDE 由 [tako0614](https://github.com/tako0614) 创建，是一个可在浏览器中并行管理多个终端、面向 Claude Code / Codex CLI 等持久运行 AI 代理的轻量级 Web IDE，采用 MIT 许可证开源。
+
+本仓库是基于上游 `v3.5.33` 的二次开源版本，主要面向中文用户与局域网部署场景：
+
+- 保留上游的多终端、终端组、Monaco 编辑器、Git 集成、Basic 认证等核心能力；
+- 进行完整的简体中文化与文档翻译；
+- 针对实际使用中的问题补充了 Markdown、PDF、图片、CSV 预览以及编辑器、移动端、认证等体验改进；
+- 将 Monaco、字体、pdf.js 等外部资源改为本地托管，减少对公网 CDN 的依赖。
+
+本仓库并非上游官方发行版，而是在上游基础上独立演进的社区二次开发版本。上游的版权与 MIT 许可声明完整保留在 [LICENSE](./LICENSE) 中。
+
+本仓库是 DeckPilot 体系中的 IDE 核心组件：配套的 Claude WebUI 位于 [`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui)，把两者编排成一个远程办公服务的总部署入口位于 [`wzxorg/deckpilot`](https://github.com/wzxorg/deckpilot)。
+
+## 相关仓库
+
+| 仓库 | 说明 |
+|------|------|
+| [`wzxorg/deckide-zh`](https://github.com/wzxorg/deckide-zh) | 本仓库，Deck IDE 中文增强版 |
+| [`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui) | Claude WebUI，本地 `claude` CLI 的 Web 界面与服务 |
+| [`wzxorg/deckpilot`](https://github.com/wzxorg/deckpilot) | DeckPilot，一体化部署仓库，把 IDE 与 Claude WebUI 编排成一个远程办公服务 |
+
+## 本仓库的边际贡献
+
+以下改动均为本仓库在上游基础上的增量贡献（按类别整理，详见提交历史）：
+
+### 中文化与文档
+
+- 全量界面文案简体中文化，并修复中文排版细节
+- README、SPEC 翻译为简体中文
+
+### 编辑器与预览
+
+- **Markdown 预览**：GFM、KaTeX 公式、工作区相对路径图片、整体/分屏预览、源码自动换行、列表标记修复，并支持 Markdown 中 HTML `<table>` 的定向解析与渲染
+- **PDF 预览**：接入 Mozilla 官方 PDF.js 组件层，支持文本选择、链接、搜索高亮、页码跳转、缩放、适应宽度/整页、旋转与下载；支持 Range 流式读取，并为旧版 Chrome 补充 polyfill 与 CSS `round()` 构建补丁
+- **图片预览**：PNG/JPEG/GIF/WebP/AVIF/BMP/ICO/SVG 等图片只读预览，不支持的图片格式给出提示，不再按文本打开产生乱码
+- **CSV/TSV 预览**：只读虚拟滚动表格，支持 RFC 4180 引号/换行、自动识别分隔符、分片解析与行/列上限截断
+- **编辑器体验**：标签栏保存/重新加载按钮（适配移动端与外部修改）、未保存关闭确认、标签页横向滚动与悬停关闭按钮、复制绝对/相对路径
+- **文件树**：支持在折叠/嵌套目录中新建文件、刷新后保持展开状态、删除目录后的容错、模态框内文件树滚动
+
+### 布局与移动端
+
+- 统一宽屏/中屏工作区侧边栏为可拖拽的左右结构，支持折叠并在文件树图标处收起
+- 修复移动端布局溢出与保存按钮不可见问题
+- 触摸操作与响应式布局细节修复
+
+### 稳定性与资源本地化
+
+- 自托管 Monaco Editor、JetBrains Mono / Noto Sans SC 字体、pdf.js（CMaps、标准字体、WASM），移除外部 CDN 依赖
+- 修复 Monaco 建议列表不可见、静态资源 MIME/路由冲突、非安全来源（HTTP 局域网）下 `crypto.randomUUID` 不可用等问题
+
+### 认证
+
+- Basic 认证凭据修改后立即生效（无需重启）
+- 静态页面同样受 Basic 认证保护，修复部分设备上的认证失效问题
+
+### Claude UI 嵌入
+
+- 在同一主机 8880 端口嵌入 Claude WebUI（[`wzxorg/claude-webui`](https://github.com/wzxorg/claude-webui)），支持多实例标签、独占/分屏、隐藏后台继续运行、重命名与状态持久化
+- 嵌入地址自动附带当前工作区路径 `cwd` 参数
 
 ## 特性
 
@@ -9,43 +73,46 @@
 - **Monaco Editor** — 使用与 VS Code 相同的编辑器引擎进行代码编辑
 - **Git 集成** — 暂存、提交、推送、拉取、分支管理、Diff 查看器
 - **多仓库支持** — 自动检测工作区内的多个 Git 仓库
-- **文件资源管理器** — 创建、删除文件/文件夹，支持右键菜单
+- **文件资源管理器** — 创建、删除文件/文件夹，支持右键菜单、复制路径、刷新后保持展开
 - **终端缓冲区持久化** — WebSocket 断开/重连时完整恢复终端输出
-- **Markdown 预览** — 支持 GFM 和 KaTeX 公式渲染，可整体预览或分屏预览，并显示工作区内的相对路径图片
-- **PDF 预览** — 基于 pdf.js，支持连续滚动、翻页、缩放、适应宽度和 Range 读取，兼顾大文件与中文文档
-- **Claude UI 嵌入** — 在同一主机的 8880 端口嵌入 Claude UI，支持多实例标签、独占/分屏视图，隐藏后继续在后台运行
-- **Basic 认证** — 可通过 CLI 或浏览器设置页面启用认证
+- **Markdown 预览** — 支持 GFM、KaTeX 公式、相对路径图片与 HTML 表格，可整体预览或分屏预览
+- **PDF 预览** — 基于官方 PDF.js viewer，支持文本选择、链接、搜索、翻页、缩放、适应宽度/整页、旋转、下载与 Range 读取
+- **图片预览** — PNG/JPEG/GIF/WebP/AVIF/BMP/ICO/SVG 等图片只读预览
+- **CSV/TSV 预览** — 虚拟滚动只读表格，自动识别分隔符，大文件分片解析
+- **Claude UI 嵌入** — 在同一主机的 8880 端口嵌入 Claude UI，支持多实例标签、独占/分屏视图，隐藏后继续在后台运行，并自动传递当前工作区 `cwd`
+- **Basic 认证** — 可通过 CLI 或浏览器设置页面启用认证，修改即时生效
 - **CLI 工具** — 通过 `deckide` 命令后台启动、停止和管理配置
 - **移动端支持** — 触摸操作、滑动切换终端组、响应式布局
+- **资源本地化** — Monaco、字体与 pdf.js 资源全部本地托管
 
 ## 快速开始
 
-### 从 npm 安装（推荐）
+> 本项目未发布到 npm，请在本地安装依赖、构建后运行。需要 Node.js >= 22.5.0。
+
+### 安装与运行
 
 ```bash
-npm install -g deckide
-deckide
-```
-
-浏览器会自动打开 `http://localhost:8787`。
-
-### 从源码运行
-
-```bash
-git clone https://github.com/tako0614/ide.git
-cd ide
+git clone https://github.com/wzxorg/deckide-zh.git
+cd deckide-zh
 npm install
-
-# 开发模式（带热重载）
-npm run dev:server   # 终端 1：服务器（端口 8787）
-npm run dev:web      # 终端 2：Web（端口 5173）
-
-# 或生产构建
 npm run build
 npm run serve
 ```
 
+启动后访问 `http://localhost:8787`。
+
+如需连同 Claude WebUI 一起部署成一个远程办公服务，请使用一体化部署仓库 [DeckPilot](https://github.com/wzxorg/deckpilot)。
+
+### 开发模式（带热重载）
+
+```bash
+npm run dev:server   # 终端 1：服务器（端口 8787）
+npm run dev:web      # 终端 2：Web（端口 5173）
+```
+
 ## CLI 参考
+
+> 以下命令需先通过 `npm link` 或 `npm install -g .` 将 `deckide` 命令加入 PATH；也可以直接在仓库目录中用 `node bin/deckide.js` 代替 `deckide`（需先完成构建）。
 
 ```
 deckide [start]                启动服务器（后台）
@@ -254,8 +321,9 @@ ide/
 
 ## 许可证
 
-MIT
+MIT。原始项目版权归 [tako0614](https://github.com/tako0614) 所有，原始版权声明保留在 [LICENSE](./LICENSE) 中；本仓库的修改与增量同样以 MIT 许可发布。
 
-## 作者
+## 作者与致谢
 
-[tako0614](https://github.com/tako0614)
+- 原作者：[tako0614](https://github.com/tako0614) — 创建了 Deck IDE
+- 本仓库二次开发与维护：wzx000000（[wzx000000@outlook.com](mailto:wzx000000@outlook.com)）

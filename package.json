@@ -61,9 +61,13 @@
   "engines": {
     "node": ">=22.5.0"
   },
+  "homepage": "https://github.com/wzxorg/deckide-zh#readme",
+  "bugs": {
+    "url": "https://github.com/wzxorg/deckide-zh/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/tako0614/ide.git"
+    "url": "https://github.com/wzxorg/deckide-zh.git"
   },
   "keywords": [
     "ide",
@@ -73,5 +77,8 @@
     "developer-tools"
   ],
   "author": "tako0614",
+  "contributors": [
+    "wzx000000 <wzx000000@outlook.com>"
+  ],
   "license": "MIT"
 }
