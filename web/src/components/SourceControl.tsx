@@ -119,7 +119,7 @@ export function SourceControl({
     );
   }
 
-  if (loading) {
+  if (loading && !status) {
     return (
       <section className="panel">
         <div className="panel-header">

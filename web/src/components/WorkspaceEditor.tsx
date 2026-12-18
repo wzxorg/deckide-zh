@@ -340,7 +340,7 @@ export function WorkspaceEditor({
                 repos={gitState.repos}
                 selectedRepoPath={gitState.selectedRepoPath}
                 onSelectRepo={onSelectRepo}
-                onRefresh={onRefreshGit}
+                onRefresh={() => onRefreshGit()}
                 onStageFile={onStageFile}
                 onUnstageFile={onUnstageFile}
                 onStageAll={onStageAll}

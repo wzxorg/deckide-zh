@@ -100,7 +100,10 @@ export async function fetchRepoStatus(
   updateGitState(workspaceId, (prev) => ({
     ...prev,
     selectedRepoPath: repoPath,
-    loading: true
+    loading: true,
+    status: null,
+    branches: [],
+    logs: []
   }));
 
   try {
