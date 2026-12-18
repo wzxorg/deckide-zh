@@ -1,9 +1,10 @@
 import { Hono } from 'hono';
+import type { Context } from 'hono';
 import { simpleGit, SimpleGit, StatusResult } from 'simple-git';
 import fs from 'node:fs/promises';
 import nodePath from 'node:path';
 import type { Workspace } from '../types.js';
-import { createHttpError, handleError, readJson } from '../utils/error.js';
+import { createHttpError, getErrorMessage, handleError, readJson } from '../utils/error.js';
 import { resolveSafePath } from '../utils/path.js';
 
 // Maximum depth to search for git repos
@@ -125,74 +126,66 @@ function requireWorkspace(
   return workspace;
 }
 
+function handleGitRouteError(c: Context, error: unknown) {
+  const status = (error as { status?: unknown })?.status;
+  if (typeof status === 'number') {
+    return handleError(c, error);
+  }
+  const message = getErrorMessage(error) || 'Git operation failed';
+  const identityIssue =
+    /author identity unknown|unable to auto-detect email address|empty ident name|please tell me who you are/i.test(
+      message
+    );
+  const prefix = identityIssue
+    ? 'Git 提交失败：尚未配置 Git 用户身份。请在运行服务的机器上执行 git config --global user.name "你的名字" 和 git config --global user.email "你的邮箱" 后重试。\n\n'
+    : '';
+  return c.json({ error: `${prefix}${message}` }, 400);
+}
+
+function mapGitStatusCode(code: string): GitFileStatusCode | null {
+  switch (code) {
+    case 'M':
+    case 'T':
+      return 'modified';
+    case 'A':
+    case 'C':
+      return 'staged';
+    case 'D':
+      return 'deleted';
+    case 'R':
+      return 'renamed';
+    case 'U':
+      return 'conflicted';
+    default:
+      return null;
+  }
+}
+
 function parseFileStatus(status: StatusResult): GitFileStatus[] {
   const files: GitFileStatus[] = [];
 
-  // Staged files (index changes)
-  for (const file of status.staged) {
-    files.push({
-      path: file,
-      status: 'staged',
-      staged: true
-    });
-  }
+  for (const file of status.files) {
+    const indexCode = file.index;
+    const workCode = file.working_dir;
 
-  // Modified files (working tree changes, not staged)
-  for (const file of status.modified) {
-    // Check if already in staged list
-    if (!files.some((f) => f.path === file && f.staged)) {
-      files.push({
-        path: file,
-        status: 'modified',
-        staged: false
-      });
+    if (indexCode === '?' && workCode === '?') {
+      files.push({ path: file.path, status: 'untracked', staged: false });
+      continue;
     }
-  }
 
-  // Untracked files
-  for (const file of status.not_added) {
-    files.push({
-      path: file,
-      status: 'untracked',
-      staged: false
-    });
-  }
+    if (indexCode === 'U' || workCode === 'U') {
+      files.push({ path: file.path, status: 'conflicted', staged: false });
+      continue;
+    }
 
-  // Deleted files
-  for (const file of status.deleted) {
-    files.push({
-      path: file,
-      status: 'deleted',
-      staged: false
-    });
-  }
+    const stagedStatus = indexCode && indexCode !== ' ' ? mapGitStatusCode(indexCode) : null;
+    if (stagedStatus) {
+      files.push({ path: file.path, status: stagedStatus, staged: true });
+    }
 
-  // Renamed files
-  for (const file of status.renamed) {
-    files.push({
-      path: file.to,
-      status: 'renamed',
-      staged: true
-    });
-  }
-
-  // Conflicted files
-  for (const file of status.conflicted) {
-    files.push({
-      path: file,
-      status: 'conflicted',
-      staged: false
-    });
-  }
-
-  // Created/added files (staged new files)
-  for (const file of status.created) {
-    if (!files.some((f) => f.path === file)) {
-      files.push({
-        path: file,
-        status: 'staged',
-        staged: true
-      });
+    const unstagedStatus = workCode && workCode !== ' ' ? mapGitStatusCode(workCode) : null;
+    if (unstagedStatus) {
+      files.push({ path: file.path, status: unstagedStatus, staged: false });
     }
   }
 
@@ -228,7 +221,7 @@ async function findGitRepos(
     const entries = await fs.readdir(fullPath, { withFileTypes: true });
 
     // Check if this directory is a git repo
-    const hasGitDir = entries.some(e => e.isDirectory() && e.name === '.git');
+    const hasGitDir = entries.some(e => e.name === '.git' && (e.isDirectory() || e.isFile()));
     if (hasGitDir) {
       // Use forward slashes for consistency
       repos.push(currentPath.replace(/\\/g, '/'));
@@ -287,9 +280,23 @@ async function getOriginalContent(git: SimpleGit, filePath: string): Promise<str
   }
 }
 
+async function resolveGitTopLevel(workspacePath: string): Promise<string> {
+  try {
+    const topLevel = (await simpleGit(workspacePath).revparse(['--show-toplevel'])).trim();
+    if (topLevel) {
+      return nodePath.resolve(topLevel);
+    }
+  } catch {
+    // Not inside a git repository (or git is unavailable): fall back to the workspace path.
+  }
+  return workspacePath;
+}
+
 async function resolveRepoPath(workspacePath: string, repoPath?: string): Promise<string> {
-  if (!repoPath) return workspacePath;
-  return resolveSafePath(workspacePath, repoPath);
+  if (repoPath) {
+    return resolveSafePath(workspacePath, repoPath);
+  }
+  return resolveGitTopLevel(workspacePath);
 }
 
 export function createGitRouter(workspaces: Map<string, Workspace>) {
@@ -352,7 +359,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
         files
       } as GitStatus);
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -390,7 +397,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
 
       return c.json({ repos });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -442,7 +449,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
         files: allFiles
       } as MultiRepoGitStatus);
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -463,7 +470,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
 
       return c.json({ success: true });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -484,7 +491,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
 
       return c.json({ success: true });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -513,7 +520,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
         }
       });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -561,7 +568,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
 
       return c.json({ success: true });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -613,7 +620,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
         path: filePath
       } as GitDiff);
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -651,7 +658,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
         branch
       });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -684,7 +691,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
         }
       });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -704,7 +711,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
 
       return c.json({ success: true });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -737,7 +744,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
         hasRemote: remotes.length > 0
       });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -771,7 +778,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
         hasUpstream: status.tracking !== null
       });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -804,7 +811,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
         currentBranch: branchSummary.current
       });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -837,7 +844,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
 
       return c.json({ success: true });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -879,7 +886,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
 
       return c.json({ success: true });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 
@@ -917,7 +924,7 @@ export function createGitRouter(workspaces: Map<string, Workspace>) {
 
       return c.json({ logs });
     } catch (error) {
-      return handleError(c, error);
+      return handleGitRouteError(c, error);
     }
   });
 

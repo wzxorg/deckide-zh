@@ -56,7 +56,7 @@ interface WorkspaceEditorProps {
   onUnstageFile: (path: string) => void;
   onStageAll: () => void;
   onUnstageAll: () => void;
-  onCommit: (message: string) => void;
+  onCommit: (message: string) => Promise<boolean>;
   onDiscardFile: (path: string) => void;
   onShowDiff: (file: GitFileStatus) => void;
   onCloseDiff: () => void;

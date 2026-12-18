@@ -40,7 +40,7 @@ interface SourceControlProps {
   onUnstageFile: (path: string) => void;
   onStageAll: () => void;
   onUnstageAll: () => void;
-  onCommit: (message: string) => void;
+  onCommit: (message: string) => Promise<boolean>;
   onDiscardFile: (path: string) => void;
   onShowDiff: (file: GitFileStatus) => void;
   onPush: () => void;
@@ -88,9 +88,11 @@ export function SourceControl({
   const [commitMessage, setCommitMessage] = useState('');
   const [activeTab, setActiveTab] = useState<TabType>('changes');
 
-  const handleCommit = useCallback(() => {
-    if (commitMessage.trim()) {
-      onCommit(commitMessage.trim());
+  const handleCommit = useCallback(async () => {
+    const message = commitMessage.trim();
+    if (!message) return;
+    const succeeded = await onCommit(message);
+    if (succeeded) {
       setCommitMessage('');
     }
   }, [commitMessage, onCommit]);

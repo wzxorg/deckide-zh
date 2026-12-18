@@ -166,9 +166,9 @@ export const useGitState = (
   }, [activeWorkspaceId, gitState.status, getCurrentRepoPath, setStatusMessage, refreshGitStatus]);
 
   const handleCommit = useCallback(
-    async (message: string) => {
-      if (!activeWorkspaceId || !message.trim()) return;
-      await commitFiles(activeWorkspaceId, message, getCurrentRepoPath(), setStatusMessage, refreshGitStatus);
+    async (message: string): Promise<boolean> => {
+      if (!activeWorkspaceId || !message.trim()) return false;
+      return commitFiles(activeWorkspaceId, message, getCurrentRepoPath(), setStatusMessage, refreshGitStatus);
     },
     [activeWorkspaceId, getCurrentRepoPath, setStatusMessage, refreshGitStatus]
   );

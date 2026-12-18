@@ -161,9 +161,6 @@
   .deck-tab.active .deck-tab-close { opacity: 0.5; }
   .deck-tab-close:hover { background: rgba(255,255,255,0.12); opacity: 1 !important; color: var(--color-ink); }
 
-  /* Git file actions: reveal on row hover */
-  .git-file-row:hover .git-file-actions { opacity: 1; }
-
   /* Tree chevron rotation when directory is open */
   .tree-row.is-open .tree-chevron-icon { transform: rotate(90deg); }
 
@@ -883,6 +880,8 @@ main.main {
 }
 .git-file-path { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .git-file-actions { display: flex; gap: 2px; padding-right: 8px; opacity: 0; transition: opacity 0.1s; }
+.git-file-row:hover .git-file-actions,
+.git-file-row:focus-within .git-file-actions { opacity: 1; }
 .git-action-btn {
   width: 22px; height: 22px; padding: 0; border: none; border-radius: 3px;
   background: transparent; color: var(--color-ink-muted); cursor: pointer;
@@ -893,11 +892,12 @@ main.main {
 
 /* ── Status Float ── */
 .status-float {
-  position: fixed; right: 20px;
+  position: fixed; right: 20px; z-index: 1200;
   bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   padding: 8px 14px; border-radius: 4px; font-size: 12px;
   background: var(--color-panel); border: 1px solid var(--color-border);
   color: var(--color-ink); max-width: min(400px, calc(100vw - 40px));
+  max-height: 40vh; overflow-y: auto; white-space: pre-line; word-break: break-word;
   box-shadow: 0 4px 16px rgba(0,0,0,0.2);
 }
 

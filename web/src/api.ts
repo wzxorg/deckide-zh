@@ -16,7 +16,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     credentials: 'include'
   });
   if (!response.ok) {
-    const message = await response.text();
+    const raw = await response.text();
+    let message = raw;
+    try {
+      const parsed = JSON.parse(raw) as { error?: unknown };
+      if (parsed && typeof parsed.error === 'string' && parsed.error.trim()) {
+        message = parsed.error;
+      }
+    } catch {
+      // Keep the raw response text for non-JSON errors.
+    }
     throw new Error(message || `Request failed (${response.status})`);
   }
   if (response.status === HTTP_STATUS_NO_CONTENT) {

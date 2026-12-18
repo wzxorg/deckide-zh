@@ -94,15 +94,17 @@ export async function commitFiles(
   repoPath: string | undefined,
   setStatusMessage: (msg: string) => void,
   refreshGitStatus: () => Promise<void>
-): Promise<void> {
+): Promise<boolean> {
   try {
     const result = await commitChanges(workspaceId, message.trim(), repoPath);
     setStatusMessage(
       `Committed: ${result.summary.changes} changes, +${result.summary.insertions} -${result.summary.deletions}`
     );
     await refreshGitStatus();
+    return true;
   } catch (error) {
     setStatusMessage(error instanceof Error ? error.message : 'Failed to commit');
+    return false;
   }
 }
 

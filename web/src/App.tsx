@@ -189,8 +189,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (statusMessage !== MESSAGE_SAVED) return;
-    const timer = setTimeout(() => setStatusMessage(''), SAVED_MESSAGE_TIMEOUT);
+    if (!statusMessage) return;
+    const timeout = statusMessage === MESSAGE_SAVED ? SAVED_MESSAGE_TIMEOUT : 6000;
+    const timer = setTimeout(() => setStatusMessage(''), timeout);
     return () => clearTimeout(timer);
   }, [statusMessage]);
 
