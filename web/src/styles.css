@@ -659,7 +659,19 @@ main.main {
   position: sticky; top: 0; z-index: 2; display: flex;
   background: var(--color-bg-soft); border-bottom: 1px solid var(--color-border);
 }
-.csv-preview-header .csv-cell { font-weight: 600; background: var(--color-bg-soft); }
+.csv-preview-header .csv-cell { position: relative; font-weight: 600; background: var(--color-bg-soft); }
+.csv-col-resizer {
+  position: absolute; top: 0; right: 0; width: 7px; height: 100%;
+  cursor: col-resize; touch-action: none; z-index: 1;
+}
+.csv-col-resizer::after {
+  content: ''; position: absolute; top: 5px; bottom: 5px; left: 3px; width: 1px;
+  background: transparent; transition: background 0.1s;
+}
+.csv-col-resizer:hover::after,
+body.csv-col-resizing .csv-col-resizer::after { background: var(--color-accent); }
+body.csv-col-resizing { cursor: col-resize; }
+body.csv-col-resizing .csv-preview { user-select: none; }
 .csv-preview-body { position: relative; }
 .csv-row {
   position: absolute; left: 0; display: flex;
