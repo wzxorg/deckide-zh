@@ -61,6 +61,7 @@ export const WebViewPanel = memo(function WebViewPanel({
   const [draftName, setDraftName] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRenameRef = useRef(false);
+  const tabListRef = useRef<HTMLDivElement>(null);
   const url = getClaudeUiUrl(cwd);
   const activeInstance = instances.find((instance) => instance.id === activeId) ?? instances[0] ?? null;
 
@@ -69,6 +70,36 @@ export const WebViewPanel = memo(function WebViewPanel({
     inputRef.current?.focus();
     inputRef.current?.select();
   }, [editingId]);
+
+  useEffect(() => {
+    const list = tabListRef.current;
+    if (!list || !activeInstance?.id) return;
+    const activeTab = list.querySelector<HTMLElement>(
+      `[data-webview-id="${CSS.escape(activeInstance.id)}"]`
+    );
+    if (!activeTab) return;
+    const listRect = list.getBoundingClientRect();
+    const tabRect = activeTab.getBoundingClientRect();
+    const padding = 8;
+    if (tabRect.left < listRect.left + padding) {
+      list.scrollLeft -= listRect.left + padding - tabRect.left;
+    } else if (tabRect.right > listRect.right - padding) {
+      list.scrollLeft += tabRect.right - (listRect.right - padding);
+    }
+  }, [activeInstance?.id, instances.length]);
+
+  useEffect(() => {
+    const list = tabListRef.current;
+    if (!list) return;
+    const handleWheel = (event: WheelEvent) => {
+      if (list.scrollWidth <= list.clientWidth) return;
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      event.preventDefault();
+      list.scrollLeft += event.deltaY;
+    };
+    list.addEventListener('wheel', handleWheel, { passive: false });
+    return () => list.removeEventListener('wheel', handleWheel);
+  }, [instances.length]);
 
   const startRename = (instance: WebViewInstance) => {
     cancelRenameRef.current = false;
@@ -93,10 +124,10 @@ export const WebViewPanel = memo(function WebViewPanel({
   return (
     <section className="webview-panel">
       <div className="webview-tabs">
-        <div className="webview-tabs-list">
+        <div className="webview-tabs-list" ref={tabListRef}>
           {instances.map((instance) =>
             editingId === instance.id ? (
-              <div key={instance.id} className="webview-tab webview-tab-editing">
+              <div key={instance.id} data-webview-id={instance.id} className="webview-tab webview-tab-editing">
                 <input
                   ref={inputRef}
                   className="webview-tab-input"
@@ -119,6 +150,7 @@ export const WebViewPanel = memo(function WebViewPanel({
               <button
                 key={instance.id}
                 type="button"
+                data-webview-id={instance.id}
                 className={clsx('webview-tab', instance.id === activeInstance?.id && 'active')}
                 onClick={() => onSelect(instance.id)}
                 onDoubleClick={() => startRename(instance)}
